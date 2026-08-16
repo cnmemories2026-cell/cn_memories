@@ -1,0 +1,714 @@
+import React, { useState, useEffect } from 'react';
+import { X, LayoutDashboard, Package, ShoppingCart, MessageSquare, Plus, Edit, Trash2, CheckCircle2, Upload, ShieldCheck, LogOut, SlidersHorizontal, AlertTriangle, Users, Truck, Tag, Search, Filter, FolderPlus, Layers, ExternalLink, Save, Eye, EyeOff, Menu } from 'lucide-react';
+
+export default function AdminDashboard({
+  isOpen,
+  onClose,
+  onLogout,
+  products = [],
+  onAddProduct,
+  onUpdateProduct,
+  onDeleteProduct,
+  orders = [],
+  onVerifyPayment,
+  onUpdateOrderStatus,
+  reviews = [],
+  onToggleReviewVisibility,
+  onDeleteReview,
+  settings,
+  onUpdateSettings
+}) {
+  if (!isOpen) return null;
+
+  const [activeTab, setActiveTab] = useState('overview'); // overview, products, categories, orders, verification, customers, reviews, tracking, settings
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  
+  // Category State
+  const [categories, setCategories] = useState([
+    { id: "cat_1", name: "Gifts" },
+    { id: "cat_2", name: "Handmade" },
+    { id: "cat_3", name: "Personalized" },
+    { id: "cat_4", name: "Home Decor" },
+    { id: "cat_5", name: "Accessories" },
+    { id: "cat_6", name: "Special Gifts" }
+  ]);
+  const [newCatModalOpen, setNewCatModalOpen] = useState(false);
+  const [newCatName, setNewCatName] = useState('');
+  const [editingCategory, setEditingCategory] = useState(null);
+  const [catToDelete, setCatToDelete] = useState(null);
+  const [reassignCatName, setReassignCatName] = useState('Gifts');
+
+  // Product Deletion State
+  const [productToDelete, setProductToDelete] = useState(null);
+
+  // Optional Courier Tracking Modal State
+  const [courierModalOrder, setCourierModalOrder] = useState(null);
+  const [courierNameInput, setCourierNameInput] = useState('');
+  const [trackingIdInput, setTrackingIdInput] = useState('');
+  const [trackingUrlInput, setTrackingUrlInput] = useState('');
+
+  // Admin Product Filtering & Search State
+  const [prodSearch, setProdSearch] = useState('');
+  const [filterCategory, setFilterCategory] = useState('ALL');
+  const [filterStock, setFilterStock] = useState('ALL');
+  const [filterBadge, setFilterBadge] = useState('ALL');
+
+  // Add/Edit Product Modal Form State
+  const [productFormOpen, setProductFormOpen] = useState(false);
+  const [editingProduct, setEditingProduct] = useState(null);
+  
+  const [name, setName] = useState('');
+  const [code, setCode] = useState('');
+  const [category, setCategory] = useState('Gifts');
+  const [description, setDescription] = useState('');
+  const [price, setPrice] = useState(999);
+  const [salePrice, setSalePrice] = useState(799);
+  const [stock, setStock] = useState(25);
+  const [featured, setFeatured] = useState(false);
+  const [bestSeller, setBestSeller] = useState(false);
+  const [newArrival, setNewArrival] = useState(true);
+  const [customizationEnabled, setCustomizationEnabled] = useState(true);
+  const [imageUrls, setImageUrls] = useState([
+    'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=800&q=80'
+  ]);
+
+  const [screenshotModalImage, setScreenshotModalImage] = useState(null);
+  const [shippingFeeInput, setShippingFeeInput] = useState(settings?.shippingFee || 70);
+
+  // Fetch categories from backend API
+  useEffect(() => {
+    const fetchCats = async () => {
+      try {
+        const res = await fetch('/api/categories');
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.length) setCategories(data);
+        }
+      } catch (err) {}
+    };
+    fetchCats();
+  }, []);
+
+  const handleImageFileUpload = (e) => {
+    const files = Array.from(e.target.files);
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImageUrls(prev => [reader.result, ...prev]);
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const handleAddCategorySubmit = async (e) => {
+    e?.preventDefault();
+    if (!newCatName.trim()) return;
+
+    const nameClean = newCatName.trim();
+    try {
+      const res = await fetch('/api/categories', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: nameClean })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setCategories(prev => {
+          if (prev.find(c => c.name.toLowerCase() === nameClean.toLowerCase())) return prev;
+          return [...prev, data];
+        });
+        setCategory(data.name);
+      }
+    } catch (err) {
+      const newCatObj = { id: 'cat_' + Date.now(), name: nameClean };
+      setCategories(prev => [...prev, newCatObj]);
+      setCategory(nameClean);
+    }
+
+    setNewCatName('');
+    setNewCatModalOpen(false);
+  };
+
+  const handleUpdateCategorySubmit = async (e) => {
+    e.preventDefault();
+    if (!editingCategory || !newCatName.trim()) return;
+
+    const nameClean = newCatName.trim();
+    try {
+      await fetch(`/api/categories/${editingCategory.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: nameClean })
+      });
+    } catch {}
+
+    setCategories(prev => prev.map(c => c.id === editingCategory.id ? { ...c, name: nameClean } : c));
+    setEditingCategory(null);
+    setNewCatName('');
+  };
+
+  const handleConfirmDeleteCategory = async () => {
+    if (!catToDelete) return;
+
+    try {
+      await fetch(`/api/categories/${catToDelete.id}`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reassignCategoryName: reassignCatName })
+      });
+    } catch {}
+
+    setCategories(prev => prev.filter(c => c.id !== catToDelete.id));
+    setCatToDelete(null);
+  };
+
+  const openCourierModal = (ord) => {
+    setCourierModalOrder(ord);
+    setCourierNameInput(ord.courierName || '');
+    setTrackingIdInput(ord.trackingId || '');
+    setTrackingUrlInput(ord.trackingUrl || '');
+  };
+
+  const handleSaveCourierDetails = (e) => {
+    e.preventDefault();
+    if (!courierModalOrder) return;
+
+    onUpdateOrderStatus(
+      courierModalOrder.orderId,
+      courierModalOrder.orderStatus,
+      trackingIdInput,
+      courierNameInput,
+      trackingUrlInput
+    );
+
+    setCourierModalOrder(null);
+  };
+
+  const openAddForm = () => {
+    setEditingProduct(null);
+    setName('');
+    setCode('CNM-PROD-' + Math.floor(100 + Math.random() * 900));
+    setCategory(categories[0]?.name || 'Gifts');
+    setDescription('');
+    setPrice(999);
+    setSalePrice(799);
+    setStock(20);
+    setFeatured(false);
+    setBestSeller(false);
+    setNewArrival(true);
+    setCustomizationEnabled(true);
+    setImageUrls(['https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=800&q=80']);
+    setProductFormOpen(true);
+  };
+
+  const openEditForm = (prod) => {
+    setEditingProduct(prod);
+    setName(prod.name);
+    setCode(prod.code);
+    setCategory(prod.category || 'Gifts');
+    setDescription(prod.description);
+    setPrice(prod.price);
+    setSalePrice(prod.salePrice);
+    setStock(prod.stock);
+    setFeatured(prod.featured);
+    setBestSeller(prod.bestSeller);
+    setNewArrival(prod.newArrival);
+    setCustomizationEnabled(prod.customizationEnabled);
+    setImageUrls(prod.images);
+    setProductFormOpen(true);
+  };
+
+  const handleProductSubmit = (e) => {
+    e.preventDefault();
+    const productPayload = {
+      id: editingProduct ? editingProduct.id : 'p_' + Date.now(),
+      name,
+      code,
+      category,
+      description,
+      price: Number(price),
+      salePrice: Number(salePrice),
+      stock: Number(stock),
+      featured,
+      bestSeller,
+      newArrival,
+      customizationEnabled,
+      images: imageUrls,
+      rating: editingProduct ? editingProduct.rating : 5.0,
+      reviewCount: editingProduct ? editingProduct.reviewCount : 0
+    };
+
+    if (editingProduct) {
+      onUpdateProduct(productPayload);
+    } else {
+      onAddProduct(productPayload);
+    }
+    setProductFormOpen(false);
+  };
+
+  const confirmDeleteProduct = () => {
+    if (productToDelete) {
+      onDeleteProduct(productToDelete.id);
+      setProductToDelete(null);
+    }
+  };
+
+  // Filter products for Admin Table
+  const filteredProducts = products.filter(p => {
+    const matchesSearch = p.name.toLowerCase().includes(prodSearch.toLowerCase()) || 
+                          p.code.toLowerCase().includes(prodSearch.toLowerCase());
+    const matchesCategory = filterCategory === 'ALL' || p.category === filterCategory;
+    const matchesStock = filterStock === 'ALL' ? true :
+                         filterStock === 'IN' ? p.stock > 5 :
+                         filterStock === 'LOW' ? (p.stock > 0 && p.stock <= 5) :
+                         filterStock === 'OUT' ? p.stock <= 0 : true;
+    const matchesBadge = filterBadge === 'ALL' ? true :
+                         filterBadge === 'FEATURED' ? p.featured :
+                         filterBadge === 'BESTSELLER' ? p.bestSeller :
+                         filterBadge === 'NEW' ? p.newArrival : true;
+    return matchesSearch && matchesCategory && matchesStock && matchesBadge;
+  });
+
+  // Metrics Calculations
+  const totalSales = orders.filter(o => o.paymentStatus === 'Payment Verified').reduce((sum, o) => sum + (o.total || 0), 0);
+  const totalProductsCount = products.length;
+  const paymentProofPendingCount = orders.filter(o => o.paymentStatus === 'Payment Proof Submitted' || o.paymentStatus === 'Payment Verification Pending').length;
+  const verifiedPaymentsCount = orders.filter(o => o.paymentStatus === 'Payment Verified').length;
+  const lowStockProductsCount = products.filter(p => p.stock <= 5).length;
+
+  return (
+    <div style={{
+      position: 'fixed',
+      inset: 0,
+      background: '#FAF7F2',
+      zIndex: 999,
+      display: 'flex',
+      width: '100vw',
+      height: '100vh',
+      overflow: 'hidden'
+    }}>
+      
+      {/* 1. LEFT EXECUTIVE DARK WINE SIDEBAR (DESKTOP + RESPONSIVE MOBILE DRAWER) */}
+      <aside 
+        className="admin-sidebar"
+        style={{
+          width: '260px',
+          background: 'var(--primary-wine)',
+          color: '#ffffff',
+          display: 'flex',
+          flexDirection: 'column',
+          flexShrink: 0,
+          boxShadow: '4px 0 20px rgba(0,0,0,0.15)',
+          zIndex: 10,
+          transition: 'all 0.3s ease'
+        }}
+      >
+        {/* Sidebar Brand Header */}
+        <div style={{
+          padding: '1.5rem',
+          borderBottom: '1px solid rgba(255,255,255,0.12)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+            <div style={{
+              width: '38px',
+              height: '38px',
+              borderRadius: '50%',
+              background: 'rgba(255,255,255,0.15)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '1.1rem'
+            }}>
+              👑
+            </div>
+            <div>
+              <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#ffffff', lineHeight: 1.1 }}>CN Memories</div>
+              <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.7)', textTransform: 'uppercase', letterSpacing: '0.1em', marginTop: '3px' }}>Executive Portal</div>
+            </div>
+          </div>
+
+          <button 
+            onClick={() => setMobileSidebarOpen(false)}
+            className="mobile-close-btn"
+            style={{ color: '#ffffff', display: 'none' }}
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        {/* Sidebar Navigation Links */}
+        <nav style={{ flexGrow: 1, padding: '1.25rem 0.85rem', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+          {[
+            { id: 'overview', label: 'Dashboard', icon: <LayoutDashboard size={18} /> },
+            { id: 'products', label: `Products (${products.length})`, icon: <Package size={18} /> },
+            { id: 'categories', label: `Categories (${categories.length})`, icon: <Layers size={18} /> },
+            { id: 'orders', label: `Orders (${orders.length})`, icon: <ShoppingCart size={18} /> },
+            { id: 'verification', label: `Payment Proofs (${paymentProofPendingCount})`, icon: <CheckCircle2 size={18} /> },
+            { id: 'customers', label: 'Customers', icon: <Users size={18} /> },
+            { id: 'reviews', label: `Reviews (${reviews.length})`, icon: <MessageSquare size={18} /> },
+            { id: 'tracking', label: 'Tracking Dispatch', icon: <Truck size={18} /> },
+            { id: 'settings', label: 'Store Configurations', icon: <SlidersHorizontal size={18} /> }
+          ].map(item => (
+            <button
+              key={item.id}
+              onClick={() => {
+                setActiveTab(item.id);
+                setMobileSidebarOpen(false);
+              }}
+              style={{
+                width: '100%',
+                padding: '0.75rem 1rem',
+                borderRadius: 'var(--radius-md)',
+                fontSize: '0.875rem',
+                fontWeight: activeTab === item.id ? 800 : 600,
+                color: activeTab === item.id ? 'var(--primary-wine)' : 'rgba(255,255,255,0.85)',
+                background: activeTab === item.id ? '#ffffff' : 'transparent',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.75rem',
+                transition: 'all 0.2s ease',
+                textAlign: 'left'
+              }}
+            >
+              {item.icon}
+              <span>{item.label}</span>
+            </button>
+          ))}
+        </nav>
+
+        {/* Sidebar Footer Logout Area */}
+        <div style={{ padding: '1.25rem 1.5rem', borderTop: '1px solid rgba(255,255,255,0.12)' }}>
+          <div style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.7)', marginBottom: '0.65rem' }}>LoggedIn as <strong>Admin 👑</strong></div>
+          <button 
+            onClick={onLogout}
+            style={{
+              width: '100%',
+              padding: '0.65rem',
+              borderRadius: 'var(--radius-sm)',
+              background: 'rgba(255,255,255,0.15)',
+              color: '#ffffff',
+              fontWeight: 700,
+              fontSize: '0.825rem',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '0.5rem',
+              border: 'none',
+              cursor: 'pointer'
+            }}
+          >
+            <LogOut size={16} />
+            <span>Logout Account</span>
+          </button>
+        </div>
+      </aside>
+
+      {/* 2. MAIN WORKSPACE CANVAS */}
+      <main style={{
+        flexGrow: 1,
+        display: 'flex',
+        flexDirection: 'column',
+        height: '100vh',
+        overflow: 'hidden'
+      }}>
+        
+        {/* Top Executive Workspace Bar */}
+        <header style={{
+          height: '75px',
+          background: '#ffffff',
+          borderBottom: '1px solid var(--border-subtle)',
+          padding: '0 1.5rem',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexShrink: 0
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+            <button 
+              onClick={() => setMobileSidebarOpen(true)}
+              className="mobile-hamburger-btn"
+              style={{ color: 'var(--primary-wine)', display: 'none' }}
+            >
+              <Menu size={24} />
+            </button>
+            <div>
+              <h1 style={{ fontSize: '1.25rem', color: 'var(--primary-wine)', marginBottom: 0, textTransform: 'capitalize' }}>
+                {activeTab === 'overview' ? 'Overview' : `${activeTab} Management`}
+              </h1>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>CN Memories — Tamil Nadu</div>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+            <button onClick={onClose} style={{ color: 'var(--text-muted)' }} title="Close Admin Portal">
+              <X size={24} />
+            </button>
+          </div>
+        </header>
+
+        {/* WORKSPACE BODY CONTENT */}
+        <div style={{ flexGrow: 1, padding: '1.25rem', overflowY: 'auto' }}>
+          
+          {/* TAB 1: OVERVIEW DASHBOARD */}
+          {activeTab === 'overview' && (
+            <div>
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
+                gap: '1rem',
+                marginBottom: '2rem'
+              }}>
+                <div style={{ background: '#ffffff', padding: '1.25rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-sm)' }}>
+                  <div style={{ fontSize: '0.775rem', color: 'var(--text-muted)', fontWeight: 600 }}>Total Revenue</div>
+                  <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--primary-wine)', marginTop: '0.2rem' }}>₹{totalSales.toLocaleString('en-IN')}</div>
+                </div>
+
+                <div style={{ background: '#ffffff', padding: '1.25rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-sm)' }}>
+                  <div style={{ fontSize: '0.775rem', color: 'var(--text-muted)', fontWeight: 600 }}>Active Products</div>
+                  <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--text-dark)', marginTop: '0.2rem' }}>{totalProductsCount}</div>
+                </div>
+
+                <div style={{ background: '#ffffff', padding: '1.25rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-sm)' }}>
+                  <div style={{ fontSize: '0.775rem', color: 'var(--text-muted)', fontWeight: 600 }}>Total Reviews</div>
+                  <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--text-dark)', marginTop: '0.2rem' }}>{reviews.length}</div>
+                </div>
+
+                <div style={{ background: '#FFF3E0', padding: '1.25rem', borderRadius: 'var(--radius-md)', border: '1px solid #FFE0B2' }}>
+                  <div style={{ fontSize: '0.775rem', color: '#E65100', fontWeight: 600 }}>Pending Verification</div>
+                  <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#E65100', marginTop: '0.2rem' }}>{paymentProofPendingCount}</div>
+                </div>
+              </div>
+
+              <h3 style={{ fontSize: '1.15rem', color: 'var(--primary-wine)', marginBottom: '0.85rem' }}>Quick Actions</h3>
+              <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+                <button onClick={() => setActiveTab('verification')} className="btn-primary" style={{ padding: '0.65rem 1.1rem', fontSize: '0.85rem' }}>
+                  <CheckCircle2 size={16} />
+                  <span>Verify Payments ({paymentProofPendingCount})</span>
+                </button>
+
+                <button onClick={() => setActiveTab('products')} className="btn-secondary" style={{ padding: '0.65rem 1.1rem', fontSize: '0.85rem' }}>
+                  <Package size={16} />
+                  <span>Manage Products</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 2: PRODUCTS */}
+          {activeTab === 'products' && (
+            <div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
+                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', flexGrow: 1 }}>
+                  <div style={{ position: 'relative', flexGrow: 1, minWidth: '160px' }}>
+                    <Search size={15} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+                    <input 
+                      type="text"
+                      placeholder="Search Products..."
+                      value={prodSearch}
+                      onChange={(e) => setProdSearch(e.target.value)}
+                      style={{ width: '100%', padding: '0.55rem 0.75rem 0.55rem 2.2rem', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-sm)', fontSize: '0.85rem' }}
+                    />
+                  </div>
+                </div>
+
+                <button onClick={openAddForm} className="btn-primary" style={{ padding: '0.55rem 1rem', fontSize: '0.85rem' }}>
+                  <Plus size={16} />
+                  <span>+ Add Product</span>
+                </button>
+              </div>
+
+              <div style={{ background: '#ffffff', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)', overflowX: 'auto' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem', minWidth: '600px' }}>
+                  <thead>
+                    <tr style={{ background: 'var(--bg-cream)', textAlign: 'left', borderBottom: '1px solid var(--border-subtle)' }}>
+                      <th style={{ padding: '0.75rem' }}>Image</th>
+                      <th style={{ padding: '0.75rem' }}>Product / Code</th>
+                      <th style={{ padding: '0.75rem' }}>Category</th>
+                      <th style={{ padding: '0.75rem' }}>Price</th>
+                      <th style={{ padding: '0.75rem' }}>Stock</th>
+                      <th style={{ padding: '0.75rem' }}>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredProducts.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} style={{ textAlign: 'center', padding: '2.5rem', color: 'var(--text-muted)' }}>
+                          No products in catalog. Click "+ Add Product" to create your first item.
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredProducts.map((p) => (
+                        <tr key={p.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                          <td style={{ padding: '0.75rem' }}>
+                            <img src={p.images[0]} alt={p.name} style={{ width: '42px', height: '42px', borderRadius: 'var(--radius-sm)', objectFit: 'cover' }} />
+                          </td>
+                          <td style={{ padding: '0.75rem' }}>
+                            <div style={{ fontWeight: 700 }}>{p.name}</div>
+                            <div style={{ fontSize: '0.725rem', color: 'var(--text-muted)' }}>{p.code}</div>
+                          </td>
+                          <td style={{ padding: '0.75rem' }}>
+                            <span style={{ background: 'var(--bg-cream)', padding: '0.2rem 0.5rem', borderRadius: 'var(--radius-full)', fontSize: '0.75rem', fontWeight: 700, color: 'var(--primary-wine)' }}>
+                              {p.category || 'Gifts'}
+                            </span>
+                          </td>
+                          <td style={{ padding: '0.75rem' }}>
+                            <strong style={{ color: 'var(--primary-wine)' }}>₹{p.salePrice}</strong>
+                          </td>
+                          <td style={{ padding: '0.75rem' }}>
+                            <span style={{ color: p.stock <= 5 ? '#A4161A' : '#2D6A4F', fontWeight: 700 }}>{p.stock}</span>
+                          </td>
+                          <td style={{ padding: '0.75rem' }}>
+                            <div style={{ display: 'flex', gap: '0.5rem' }}>
+                              <button onClick={() => openEditForm(p)} style={{ color: 'var(--primary-wine)' }}><Edit size={16} /></button>
+                              <button onClick={() => setProductToDelete(p)} style={{ color: '#A4161A' }}><Trash2 size={16} /></button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 3: CATEGORIES */}
+          {activeTab === 'categories' && (
+            <div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
+                <h3 style={{ fontSize: '1.2rem', color: 'var(--primary-wine)', marginBottom: 0 }}>Category Management</h3>
+                <button 
+                  onClick={() => {
+                    setEditingCategory(null);
+                    setNewCatName('');
+                    setNewCatModalOpen(true);
+                  }} 
+                  className="btn-primary"
+                  style={{ padding: '0.55rem 1rem', fontSize: '0.85rem' }}
+                >
+                  <FolderPlus size={16} />
+                  <span>+ Add Category</span>
+                </button>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
+                {categories.map((cat) => (
+                  <div key={cat.id} style={{ background: '#ffffff', padding: '1.25rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <h4 style={{ fontSize: '1.05rem', color: 'var(--primary-wine)', fontWeight: 800 }}>{cat.name}</h4>
+                      <div style={{ display: 'flex', gap: '0.4rem' }}>
+                        <button onClick={() => { setEditingCategory(cat); setNewCatName(cat.name); setNewCatModalOpen(true); }} style={{ color: 'var(--primary-wine)' }}><Edit size={16} /></button>
+                        <button onClick={() => setCatToDelete(cat)} style={{ color: '#A4161A' }}><Trash2 size={16} /></button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* TAB 4: ORDERS */}
+          {activeTab === 'orders' && (
+            <div>
+              <h3 style={{ fontSize: '1.2rem', color: 'var(--primary-wine)', marginBottom: '1.25rem' }}>Customer Orders</h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                {orders.map((ord) => (
+                  <div key={ord.orderId} style={{ padding: '1.25rem', background: '#ffffff', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '0.65rem', marginBottom: '0.65rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+                      <div>
+                        <strong style={{ fontSize: '1rem', color: 'var(--primary-wine)' }}>{ord.orderId}</strong>
+                        <span style={{ fontSize: '0.775rem', color: 'var(--text-muted)', marginLeft: '0.5rem' }}>{ord.customer?.fullName}</span>
+                      </div>
+                      <span style={{ fontSize: '0.85rem', fontWeight: 800, color: 'var(--primary-wine)' }}>₹{ord.total}</span>
+                    </div>
+                    <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Status: <strong>{ord.orderStatus}</strong> | Courier: {ord.courierName || 'None'}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* TAB 5: PAYMENT VERIFICATION */}
+          {activeTab === 'verification' && (
+            <div>
+              <h3 style={{ fontSize: '1.2rem', color: 'var(--primary-wine)', marginBottom: '1.25rem' }}>Payment Proof Verification</h3>
+              {orders.filter(o => o.paymentStatus === 'Payment Proof Submitted' || o.paymentStatus === 'Payment Verification Pending').length === 0 ? (
+                <div style={{ textAlign: 'center', padding: '2.5rem', color: 'var(--text-muted)', background: '#ffffff', borderRadius: 'var(--radius-md)' }}>
+                  No pending payment proofs to verify.
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                  {orders.filter(o => o.paymentStatus === 'Payment Proof Submitted' || o.paymentStatus === 'Payment Verification Pending').map((ord) => (
+                    <div key={ord.orderId} style={{ padding: '1.25rem', background: '#ffffff', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+                        <div>
+                          <strong style={{ fontSize: '1.05rem', color: 'var(--primary-wine)' }}>{ord.orderId}</strong>
+                          <div style={{ fontSize: '0.85rem' }}>Customer: {ord.customer?.fullName} (+91 {ord.customer?.phone})</div>
+                          <div style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--primary-wine)' }}>Total: ₹{ord.total}</div>
+                        </div>
+
+                        <div style={{ display: 'flex', gap: '0.5rem' }}>
+                          <button onClick={() => onVerifyPayment(ord.orderId, 'Payment Verified')} className="btn-primary" style={{ padding: '0.4rem 0.85rem', fontSize: '0.775rem', background: '#2D6A4F' }}>Verify</button>
+                          <button onClick={() => onVerifyPayment(ord.orderId, 'Payment Rejected', 'Invalid screenshot')} className="btn-secondary" style={{ padding: '0.4rem 0.85rem', fontSize: '0.775rem', color: '#A4161A' }}>Reject</button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* TAB 7: REVIEWS */}
+          {activeTab === 'reviews' && (
+            <div>
+              <h3 style={{ fontSize: '1.2rem', color: 'var(--primary-wine)', marginBottom: '1.25rem' }}>Reviews Moderation</h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                {reviews.map((rev) => (
+                  <div key={rev.id} style={{ padding: '1.1rem', background: '#ffffff', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
+                    <div>
+                      <strong style={{ fontSize: '0.95rem', color: 'var(--primary-wine)' }}>{rev.customerName}</strong>
+                      <span style={{ fontSize: '0.8rem', color: 'var(--accent-gold)', marginLeft: '0.5rem' }}>★ {rev.rating}</span>
+                      <p style={{ fontSize: '0.85rem', fontStyle: 'italic', margin: '0.2rem 0' }}>"{rev.review}"</p>
+                    </div>
+                    <div style={{ display: 'flex', gap: '0.4rem' }}>
+                      <button onClick={() => onToggleReviewVisibility(rev.id, !(rev.published !== false))} className="btn-secondary" style={{ padding: '0.35rem 0.65rem', fontSize: '0.75rem' }}>
+                        {rev.published !== false ? 'Hide' : 'Publish'}
+                      </button>
+                      <button onClick={() => onDeleteReview(rev.id)} style={{ color: '#A4161A', padding: '0.35rem' }}><Trash2 size={16} /></button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+        </div>
+      </main>
+
+      {/* MOBILE CSS DRAWER STYLES */}
+      <style>{`
+        @media (max-width: 768px) {
+          .admin-sidebar {
+            position: fixed !important;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            transform: ${mobileSidebarOpen ? 'translateX(0)' : 'translateX(-100%)'};
+            z-index: 1000 !important;
+          }
+          .mobile-hamburger-btn {
+            display: flex !important;
+          }
+          .mobile-close-btn {
+            display: block !important;
+          }
+        }
+      `}</style>
+
+    </div>
+  );
+}
