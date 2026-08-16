@@ -1,0 +1,46 @@
+{
+  "products": [],
+  "orders": [],
+  "reviews": [
+    {
+      "id": "rev-1",
+      "customerName": "Ananya Roy",
+      "rating": 5,
+      "review": "The Preserved Rose Dome exceeded my expectations! The light glow is so magical and the packaging was super secure. Will definitely buy again!",
+      "productName": "Golden Hour Preserved Rose Dome",
+      "date": "10 Aug 2026",
+      "published": true
+    },
+    {
+      "id": "rev-2",
+      "customerName": "Rohan Verma",
+      "rating": 5,
+      "review": "Bought the personalized memory frame for our anniversary. My wife literally cried tears of joy! The acrylic quality and wood lighting are premium.",
+      "productName": "Custom Memory Frame with LED Glow",
+      "date": "12 Aug 2026",
+      "published": true
+    },
+    {
+      "id": "rev-3",
+      "customerName": "Priya Sharma",
+      "rating": 5,
+      "review": "Super fast delivery and incredible attention to detail. The engraved keychain looks like a luxury designer piece.",
+      "productName": "Personalized Engraved Leather Keychain",
+      "date": "15 Aug 2026",
+      "published": true
+    }
+  ],
+  "categories": [
+    { "id": "cat_1", "name": "Gifts" },
+    { "id": "cat_2", "name": "Handmade" },
+    { "id": "cat_3", "name": "Personalized" },
+    { "id": "cat_4", "name": "Home Decor" },
+    { "id": "cat_5", "name": "Accessories" },
+    { "id": "cat_6", "name": "Special Gifts" }
+  ],
+  "settings": {
+    "shippingFee": 70,
+    "upiId": "thinshan13-2@oksbi",
+    "upiPhone": "8825935121"
+  }
+}
