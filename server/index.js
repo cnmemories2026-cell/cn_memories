@@ -8,7 +8,9 @@ import 'dotenv/config';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const DB_FILE = path.join(__dirname, '..', 'data', 'db.json');
+
+// Support both local db file and Vercel serverless /tmp folder
+const DB_FILE = process.env.VERCEL ? '/tmp/db.json' : path.join(__dirname, '..', 'data', 'db.json');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -620,6 +622,10 @@ app.delete('/api/reviews/:id', (req, res) => {
   res.json({ success: true, id: req.params.id });
 });
 
-app.listen(PORT, () => {
-  console.log(`CN Memories Express API running on http://localhost:${PORT}`);
-});
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`CN Memories Express API running on http://localhost:${PORT}`);
+  });
+}
+
+export default app;
