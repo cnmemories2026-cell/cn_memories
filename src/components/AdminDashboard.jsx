@@ -145,6 +145,7 @@ export default function AdminDashboard({
     setCategories(prev => prev.map(c => c.id === editingCategory.id ? { ...c, name: nameClean } : c));
     setEditingCategory(null);
     setNewCatName('');
+    setNewCatModalOpen(false);
   };
 
   const handleConfirmDeleteCategory = async () => {
@@ -214,7 +215,7 @@ export default function AdminDashboard({
     setBestSeller(prod.bestSeller);
     setNewArrival(prod.newArrival);
     setCustomizationEnabled(prod.customizationEnabled);
-    setImageUrls(prod.images);
+    setImageUrls(prod.images && prod.images.length ? prod.images : ['https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=800&q=80']);
     setProductFormOpen(true);
   };
 
@@ -222,18 +223,18 @@ export default function AdminDashboard({
     e.preventDefault();
     const productPayload = {
       id: editingProduct ? editingProduct.id : 'p_' + Date.now(),
-      name,
-      code,
-      category,
-      description,
-      price: Number(price),
-      salePrice: Number(salePrice),
-      stock: Number(stock),
+      name: name || 'New Gift Item',
+      code: code || ('CNM-PROD-' + Math.floor(100 + Math.random() * 900)),
+      category: category || 'Gifts',
+      description: description || '',
+      price: Number(price) || 0,
+      salePrice: Number(salePrice) || Number(price) || 0,
+      stock: Number(stock) || 0,
       featured,
       bestSeller,
       newArrival,
       customizationEnabled,
-      images: imageUrls,
+      images: imageUrls.length ? imageUrls : ['https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=800&q=80'],
       rating: editingProduct ? editingProduct.rating : 5.0,
       reviewCount: editingProduct ? editingProduct.reviewCount : 0
     };
@@ -273,8 +274,6 @@ export default function AdminDashboard({
   const totalSales = orders.filter(o => o.paymentStatus === 'Payment Verified').reduce((sum, o) => sum + (o.total || 0), 0);
   const totalProductsCount = products.length;
   const paymentProofPendingCount = orders.filter(o => o.paymentStatus === 'Payment Proof Submitted' || o.paymentStatus === 'Payment Verification Pending').length;
-  const verifiedPaymentsCount = orders.filter(o => o.paymentStatus === 'Payment Verified').length;
-  const lowStockProductsCount = products.filter(p => p.stock <= 5).length;
 
   return (
     <div style={{
@@ -288,7 +287,7 @@ export default function AdminDashboard({
       overflow: 'hidden'
     }}>
       
-      {/* 1. LEFT EXECUTIVE DARK WINE SIDEBAR (DESKTOP + RESPONSIVE MOBILE DRAWER) */}
+      {/* 1. LEFT EXECUTIVE DARK WINE SIDEBAR */}
       <aside 
         className="admin-sidebar"
         style={{
@@ -347,10 +346,7 @@ export default function AdminDashboard({
             { id: 'categories', label: `Categories (${categories.length})`, icon: <Layers size={18} /> },
             { id: 'orders', label: `Orders (${orders.length})`, icon: <ShoppingCart size={18} /> },
             { id: 'verification', label: `Payment Proofs (${paymentProofPendingCount})`, icon: <CheckCircle2 size={18} /> },
-            { id: 'customers', label: 'Customers', icon: <Users size={18} /> },
-            { id: 'reviews', label: `Reviews (${reviews.length})`, icon: <MessageSquare size={18} /> },
-            { id: 'tracking', label: 'Tracking Dispatch', icon: <Truck size={18} /> },
-            { id: 'settings', label: 'Store Configurations', icon: <SlidersHorizontal size={18} /> }
+            { id: 'reviews', label: `Reviews (${reviews.length})`, icon: <MessageSquare size={18} /> }
           ].map(item => (
             <button
               key={item.id}
@@ -492,6 +488,11 @@ export default function AdminDashboard({
                 <button onClick={() => setActiveTab('products')} className="btn-secondary" style={{ padding: '0.65rem 1.1rem', fontSize: '0.85rem' }}>
                   <Package size={16} />
                   <span>Manage Products</span>
+                </button>
+
+                <button onClick={openAddForm} className="btn-primary" style={{ padding: '0.65rem 1.1rem', fontSize: '0.85rem' }}>
+                  <Plus size={16} />
+                  <span>+ Add New Product</span>
                 </button>
               </div>
             </div>
@@ -688,6 +689,178 @@ export default function AdminDashboard({
 
         </div>
       </main>
+
+      {/* 3. MODAL: ADD / EDIT PRODUCT FORM */}
+      {productFormOpen && (
+        <div style={{
+          position: 'fixed',
+          inset: 0,
+          background: 'rgba(0,0,0,0.85)',
+          backdropFilter: 'blur(6px)',
+          zIndex: 1000,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '1.5rem',
+          overflowY: 'auto'
+        }}>
+          <div className="glass-card" style={{
+            background: '#ffffff',
+            width: '100%',
+            maxWidth: '650px',
+            maxHeight: '92vh',
+            overflowY: 'auto',
+            borderRadius: 'var(--radius-lg)',
+            padding: '2.5rem 2rem',
+            position: 'relative'
+          }}>
+            <button onClick={() => setProductFormOpen(false)} style={{ position: 'absolute', top: '1.25rem', right: '1.25rem', color: 'var(--text-muted)' }}>
+              <X size={22} />
+            </button>
+
+            <h3 style={{ fontSize: '1.5rem', color: 'var(--primary-wine)', fontWeight: 800, marginBottom: '1.5rem' }}>
+              {editingProduct ? 'Edit Product' : '+ Add New Product'}
+            </h3>
+
+            <form onSubmit={handleProductSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+              
+              <div>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.35rem' }}>Product Name *</label>
+                <input required type="text" placeholder="e.g. Custom LED Memory Frame" value={name} onChange={(e) => setName(e.target.value)} style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', fontSize: '0.9rem' }} />
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.35rem' }}>Product Code</label>
+                  <input type="text" value={code} onChange={(e) => setCode(e.target.value)} style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', fontSize: '0.9rem' }} />
+                </div>
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
+                    <label style={{ fontSize: '0.85rem', fontWeight: 700 }}>Category *</label>
+                    <button type="button" onClick={() => { setNewCatName(''); setEditingCategory(null); setNewCatModalOpen(true); }} style={{ fontSize: '0.75rem', color: 'var(--primary-wine)', fontWeight: 700 }}>+ Add Category</button>
+                  </div>
+                  <select value={category} onChange={(e) => setCategory(e.target.value)} style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', fontSize: '0.9rem' }}>
+                    {categories.map(cat => <option key={cat.id} value={cat.name}>{cat.name}</option>)}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.35rem' }}>Description</label>
+                <textarea rows={3} placeholder="Enter product specifications, material quality, lighting features..." value={description} onChange={(e) => setDescription(e.target.value)} style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', fontSize: '0.9rem' }} />
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1rem' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.35rem' }}>MRP Price (₹)</label>
+                  <input type="number" required value={price} onChange={(e) => setPrice(e.target.value)} style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', fontSize: '0.9rem' }} />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.35rem' }}>Sale Price (₹) *</label>
+                  <input type="number" required value={salePrice} onChange={(e) => setSalePrice(e.target.value)} style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', fontSize: '0.9rem' }} />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.35rem' }}>Stock *</label>
+                  <input type="number" required value={stock} onChange={(e) => setStock(e.target.value)} style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', fontSize: '0.9rem' }} />
+                </div>
+              </div>
+
+              {/* Image Upload Area */}
+              <div>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.35rem' }}>Product Images</label>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.75rem 1rem', borderRadius: 'var(--radius-sm)', border: '1px dashed var(--primary-wine)', background: 'var(--bg-cream)', cursor: 'pointer', fontSize: '0.85rem', color: 'var(--primary-wine)', fontWeight: 600 }}>
+                  <Upload size={16} />
+                  <span>Choose Image File(s)</span>
+                  <input type="file" accept="image/*" multiple onChange={handleImageFileUpload} style={{ display: 'none' }} />
+                </label>
+                {imageUrls.length > 0 && (
+                  <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.75rem', flexWrap: 'wrap' }}>
+                    {imageUrls.map((url, idx) => (
+                      <div key={idx} style={{ position: 'relative' }}>
+                        <img src={url} alt="Prod" style={{ width: '50px', height: '50px', objectFit: 'cover', borderRadius: 'var(--radius-sm)' }} />
+                        <button type="button" onClick={() => setImageUrls(prev => prev.filter((_, i) => i !== idx))} style={{ position: 'absolute', top: -5, right: -5, background: '#A4161A', color: '#fff', borderRadius: '50%', width: '18px', height: '18px', fontSize: '10px' }}>×</button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap', marginTop: '0.5rem' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem', cursor: 'pointer' }}>
+                  <input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} />
+                  <span>Featured Product</span>
+                </label>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem', cursor: 'pointer' }}>
+                  <input type="checkbox" checked={bestSeller} onChange={(e) => setBestSeller(e.target.checked)} />
+                  <span>Bestseller Badge</span>
+                </label>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem', cursor: 'pointer' }}>
+                  <input type="checkbox" checked={newArrival} onChange={(e) => setNewArrival(e.target.checked)} />
+                  <span>New Arrival Badge</span>
+                </label>
+              </div>
+
+              <button type="submit" className="btn-primary" style={{ width: '100%', padding: '0.9rem', fontSize: '1rem', marginTop: '1rem' }}>
+                <span>{editingProduct ? 'Save Product Changes' : 'Publish Product to Store'}</span>
+              </button>
+
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* 4. MODAL: ADD / EDIT CATEGORY */}
+      {newCatModalOpen && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.85)', zIndex: 1010, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1.5rem' }}>
+          <div className="glass-card" style={{ background: '#ffffff', width: '100%', maxWidth: '420px', borderRadius: 'var(--radius-lg)', padding: '2rem', position: 'relative' }}>
+            <button onClick={() => setNewCatModalOpen(false)} style={{ position: 'absolute', top: '1rem', right: '1rem' }}><X size={20} /></button>
+            <h3 style={{ fontSize: '1.3rem', color: 'var(--primary-wine)', fontWeight: 800, marginBottom: '1.25rem' }}>
+              {editingCategory ? 'Edit Category Name' : '+ Add New Category'}
+            </h3>
+            <form onSubmit={editingCategory ? handleUpdateCategorySubmit : handleAddCategorySubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.35rem' }}>Category Name *</label>
+                <input required type="text" placeholder="e.g. Acrylic Frames, Rose Domes" value={newCatName} onChange={(e) => setNewCatName(e.target.value)} style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', fontSize: '0.9rem' }} />
+              </div>
+              <button type="submit" className="btn-primary" style={{ padding: '0.85rem', fontSize: '0.95rem' }}>
+                <span>{editingCategory ? 'Update Category' : 'Save Category'}</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* 5. MODAL: DELETE PRODUCT CONFIRMATION */}
+      {productToDelete && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.85)', zIndex: 1010, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1.5rem' }}>
+          <div className="glass-card" style={{ background: '#ffffff', width: '100%', maxWidth: '420px', borderRadius: 'var(--radius-lg)', padding: '2rem', textAlign: 'center' }}>
+            <AlertTriangle size={42} color="#A4161A" style={{ margin: '0 auto 1rem auto' }} />
+            <h3 style={{ fontSize: '1.25rem', color: '#A4161A', fontWeight: 800, marginBottom: '0.5rem' }}>Delete Product?</h3>
+            <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', marginBottom: '1.5rem' }}>Are you sure you want to permanently delete <strong>{productToDelete.name}</strong> from your catalog?</p>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+              <button onClick={() => setProductToDelete(null)} className="btn-secondary">Cancel</button>
+              <button onClick={confirmDeleteProduct} className="btn-primary" style={{ background: '#A4161A' }}>Delete</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 6. MODAL: DELETE CATEGORY CONFIRMATION */}
+      {catToDelete && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.85)', zIndex: 1010, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1.5rem' }}>
+          <div className="glass-card" style={{ background: '#ffffff', width: '100%', maxWidth: '440px', borderRadius: 'var(--radius-lg)', padding: '2rem' }}>
+            <h3 style={{ fontSize: '1.25rem', color: '#A4161A', fontWeight: 800, marginBottom: '0.5rem' }}>Delete Category "{catToDelete.name}"?</h3>
+            <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '1rem' }}>Products in this category will be reassigned to:</p>
+            <select value={reassignCatName} onChange={(e) => setReassignCatName(e.target.value)} style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', marginBottom: '1.5rem', fontSize: '0.9rem' }}>
+              {categories.filter(c => c.id !== catToDelete.id).map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
+            </select>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+              <button onClick={() => setCatToDelete(null)} className="btn-secondary">Cancel</button>
+              <button onClick={handleConfirmDeleteCategory} className="btn-primary" style={{ background: '#A4161A' }}>Confirm Delete</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* MOBILE CSS DRAWER STYLES */}
       <style>{`
