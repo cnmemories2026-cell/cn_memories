@@ -38,6 +38,24 @@
     { "id": "cat_5", "name": "Accessories" },
     { "id": "cat_6", "name": "Special Gifts" }
   ],
+  "coupons": [
+    {
+      "id": "coup_1",
+      "code": "WELCOME10",
+      "discountType": "PERCENTAGE",
+      "discountValue": 10,
+      "minOrderValue": 0,
+      "active": true
+    },
+    {
+      "id": "coup_2",
+      "code": "CNMEMORIES",
+      "discountType": "FLAT_AMOUNT",
+      "discountValue": 100,
+      "minOrderValue": 499,
+      "active": true
+    }
+  ],
   "settings": {
     "shippingFee": 70,
     "upiId": "thinshan13-2@oksbi",

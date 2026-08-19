@@ -10,7 +10,6 @@ import CustomerReviews from './components/CustomerReviews';
 import AboutBrand from './components/AboutBrand';
 import FAQAccordion from './components/FAQAccordion';
 import SocialGallery from './components/SocialGallery';
-import Newsletter from './components/Newsletter';
 import Footer from './components/Footer';
 
 // Modals & Overlays
@@ -572,8 +571,6 @@ export default function App() {
         <FAQAccordion />
 
         <SocialGallery />
-
-        <Newsletter />
       </main>
 
       <Footer

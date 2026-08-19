@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, ShoppingBag, Trash2, ArrowRight, ShieldCheck, Tag, Plus, Minus, AlertCircle } from 'lucide-react';
+import { X, ShoppingBag, Trash2, ArrowRight, ShieldCheck, Tag, Plus, Minus, AlertCircle, CheckCircle2 } from 'lucide-react';
 
 export default function CartDrawer({
   isOpen,
@@ -15,9 +15,11 @@ export default function CartDrawer({
   if (!isOpen) return null;
 
   const [promoCode, setPromoCode] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [discount, setDiscount] = useState(0);
   const [promoError, setPromoError] = useState('');
   const [promoSuccess, setPromoSuccess] = useState('');
+  const [validating, setValidating] = useState(false);
 
   const subtotal = cartItems.reduce((sum, item) => sum + (item.product.salePrice * item.quantity), 0);
   const total = Math.max(0, subtotal + shippingFee - discount);
@@ -25,28 +27,84 @@ export default function CartDrawer({
   // Check out-of-stock items in cart
   const hasOutOfStockItem = cartItems.some(item => item.product.stock <= 0);
 
-  const handleApplyPromo = (e) => {
+  const handleApplyPromo = async (e) => {
     e.preventDefault();
     setPromoError('');
     setPromoSuccess('');
 
-    const code = promoCode.trim().toUpperCase();
-    if (code === 'LUXE10' || code === 'WELCOME10') {
-      const discAmt = Math.round(subtotal * 0.10);
-      setDiscount(discAmt);
-      setPromoSuccess(`Promo applied! 10% discount (-₹${discAmt})`);
-    } else if (code === 'FESTIVE20') {
-      const discAmt = Math.round(subtotal * 0.20);
-      setDiscount(discAmt);
-      setPromoSuccess(`Festive promo applied! 20% discount (-₹${discAmt})`);
-    } else {
-      setPromoError('Invalid promo code. Try LUXE10 or FESTIVE20');
+    const codeClean = promoCode.trim().toUpperCase();
+    if (!codeClean) {
+      setPromoError('Please enter a coupon code.');
+      return;
     }
+
+    setValidating(true);
+
+    try {
+      const res = await fetch('/api/coupons/validate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: codeClean, subtotal })
+      });
+      const data = await res.json();
+
+      if (res.ok && data.success) {
+        setAppliedCoupon(data.coupon);
+        setDiscount(data.coupon.discountAmount);
+        setPromoSuccess(`Coupon '${data.coupon.code}' applied! (-₹${data.coupon.discountAmount})`);
+        setValidating(false);
+        return;
+      } else if (data.message) {
+        setPromoError(data.message);
+        setValidating(false);
+        return;
+      }
+    } catch (err) {}
+
+    setValidating(false);
+
+    // Client-side Fallback Validation
+    if (codeClean === 'WELCOME10') {
+      const discAmt = Math.round(subtotal * 0.10);
+      setAppliedCoupon({ code: 'WELCOME10', discountAmount: discAmt });
+      setDiscount(discAmt);
+      setPromoSuccess(`Coupon 'WELCOME10' applied! 10% OFF (-₹${discAmt})`);
+    } else if (codeClean === 'CNMEMORIES') {
+      if (subtotal < 499) {
+        setPromoError('Minimum order of ₹499 required for CNMEMORIES.');
+      } else {
+        const discAmt = Math.min(100, subtotal);
+        setAppliedCoupon({ code: 'CNMEMORIES', discountAmount: discAmt });
+        setDiscount(discAmt);
+        setPromoSuccess(`Coupon 'CNMEMORIES' applied! Flat ₹100 OFF (-₹${discAmt})`);
+      }
+    } else if (codeClean === 'FESTIVE20') {
+      const discAmt = Math.round(subtotal * 0.20);
+      setAppliedCoupon({ code: 'FESTIVE20', discountAmount: discAmt });
+      setDiscount(discAmt);
+      setPromoSuccess(`Coupon 'FESTIVE20' applied! 20% OFF (-₹${discAmt})`);
+    } else {
+      setPromoError('Invalid or expired coupon code.');
+    }
+  };
+
+  const handleRemoveCoupon = () => {
+    setAppliedCoupon(null);
+    setDiscount(0);
+    setPromoCode('');
+    setPromoSuccess('');
+    setPromoError('');
   };
 
   const handleCheckoutClick = () => {
     if (hasOutOfStockItem) return;
-    const totals = { subtotal, deliveryFee: shippingFee, discount, total };
+    const totals = { 
+      subtotal, 
+      deliveryFee: shippingFee, 
+      discount, 
+      couponCode: appliedCoupon ? appliedCoupon.code : null,
+      total 
+    };
     
     // REQUIRE CUSTOMER LOGIN ONLY BEFORE ORDER PLACEMENT
     if (!currentCustomer) {
@@ -205,32 +263,48 @@ export default function CartDrawer({
                 </div>
               ))}
 
-              {/* Promo Code Form */}
-              <form onSubmit={handleApplyPromo} style={{ marginTop: '0.5rem' }}>
-                <div style={{ display: 'flex', gap: '0.5rem' }}>
-                  <div style={{ position: 'relative', flexGrow: 1 }}>
-                    <Tag size={16} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-                    <input 
-                      type="text" 
-                      placeholder="Promo code (e.g. LUXE10)"
-                      value={promoCode}
-                      onChange={(e) => setPromoCode(e.target.value)}
-                      style={{
-                        width: '100%',
-                        padding: '0.6rem 0.75rem 0.6rem 2.2rem',
-                        fontSize: '0.85rem',
-                        borderRadius: 'var(--radius-sm)',
-                        border: '1px solid var(--border-subtle)'
-                      }}
-                    />
+              {/* Coupon Code Form */}
+              <div style={{ marginTop: '0.5rem', background: 'var(--bg-cream)', padding: '0.85rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
+                {appliedCoupon ? (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#2D6A4F', fontWeight: 700, fontSize: '0.85rem' }}>
+                      <CheckCircle2 size={16} />
+                      <span>Coupon '{appliedCoupon.code}' Applied (-₹{discount})</span>
+                    </div>
+                    <button onClick={handleRemoveCoupon} style={{ color: '#A4161A', fontSize: '0.775rem', fontWeight: 700 }}>
+                      Remove
+                    </button>
                   </div>
-                  <button type="submit" className="btn-secondary" style={{ padding: '0.6rem 1rem', fontSize: '0.825rem' }}>
-                    Apply
-                  </button>
-                </div>
-                {promoError && <div style={{ color: '#A4161A', fontSize: '0.75rem', marginTop: '0.25rem' }}>{promoError}</div>}
-                {promoSuccess && <div style={{ color: '#2D6A4F', fontSize: '0.75rem', marginTop: '0.25rem', fontWeight: 600 }}>{promoSuccess}</div>}
-              </form>
+                ) : (
+                  <form onSubmit={handleApplyPromo}>
+                    <div style={{ display: 'flex', gap: '0.5rem' }}>
+                      <div style={{ position: 'relative', flexGrow: 1 }}>
+                        <Tag size={16} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+                        <input 
+                          type="text" 
+                          placeholder="Enter Coupon Code (e.g. WELCOME10)"
+                          value={promoCode}
+                          onChange={(e) => setPromoCode(e.target.value)}
+                          style={{
+                            width: '100%',
+                            padding: '0.6rem 0.75rem 0.6rem 2.2rem',
+                            fontSize: '0.85rem',
+                            borderRadius: 'var(--radius-sm)',
+                            border: '1px solid var(--border-subtle)',
+                            background: '#ffffff',
+                            textTransform: 'uppercase'
+                          }}
+                        />
+                      </div>
+                      <button type="submit" className="btn-secondary" disabled={validating} style={{ padding: '0.6rem 1rem', fontSize: '0.825rem' }}>
+                        {validating ? 'Checking...' : 'Apply'}
+                      </button>
+                    </div>
+                    {promoError && <div style={{ color: '#A4161A', fontSize: '0.75rem', marginTop: '0.35rem', fontWeight: 600 }}>{promoError}</div>}
+                    {promoSuccess && <div style={{ color: '#2D6A4F', fontSize: '0.75rem', marginTop: '0.35rem', fontWeight: 600 }}>{promoSuccess}</div>}
+                  </form>
+                )}
+              </div>
             </div>
           )}
         </div>
@@ -254,8 +328,8 @@ export default function CartDrawer({
               </div>
 
               {discount > 0 && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', color: '#2D6A4F', fontWeight: 600 }}>
-                  <span>Discount</span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', color: '#2D6A4F', fontWeight: 700 }}>
+                  <span>Coupon Discount ({appliedCoupon?.code})</span>
                   <span>-₹{discount}</span>
                 </div>
               )}

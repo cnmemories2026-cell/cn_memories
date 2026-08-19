@@ -41,8 +41,25 @@ const initialCategories = [
   { id: "cat_6", name: "Special Gifts" }
 ];
 
-// Empty products list as requested by user
-const initialProducts = [];
+// Initial seed coupons
+const initialCoupons = [
+  {
+    id: "coup_1",
+    code: "WELCOME10",
+    discountType: "PERCENTAGE",
+    discountValue: 10,
+    minOrderValue: 0,
+    active: true
+  },
+  {
+    id: "coup_2",
+    code: "CNMEMORIES",
+    discountType: "FLAT_AMOUNT",
+    discountValue: 100,
+    minOrderValue: 499,
+    active: true
+  }
+];
 
 const initialReviews = [
   {
@@ -104,7 +121,8 @@ function loadData() {
         settings: data.settings || initialSettings,
         admins: data.admins && data.admins.length ? data.admins : initialAdmins,
         customers: data.customers || [],
-        categories: data.categories || initialCategories
+        categories: data.categories || initialCategories,
+        coupons: data.coupons || initialCoupons
       };
     }
   } catch (err) {
@@ -117,7 +135,8 @@ function loadData() {
     settings: initialSettings,
     admins: initialAdmins,
     customers: [],
-    categories: initialCategories
+    categories: initialCategories,
+    coupons: initialCoupons
   };
 }
 
@@ -144,6 +163,106 @@ if (!db.categories || db.categories.length === 0) {
   db.categories = initialCategories;
   saveData(db);
 }
+
+if (!db.coupons || db.coupons.length === 0) {
+  db.coupons = initialCoupons;
+  saveData(db);
+}
+
+// COUPONS API & VALIDATION
+app.get('/api/coupons', (req, res) => {
+  res.json(db.coupons || initialCoupons);
+});
+
+app.post('/api/coupons/validate', (req, res) => {
+  const { code, subtotal } = req.body || {};
+  if (!code || !code.trim()) {
+    return res.status(400).json({ success: false, message: "Please enter a coupon code." });
+  }
+
+  const cleanCode = code.trim().toUpperCase();
+  const coupon = (db.coupons || []).find(c => c.code.toUpperCase() === cleanCode && c.active !== false);
+
+  if (!coupon) {
+    return res.status(404).json({ success: false, message: "Invalid or expired coupon code." });
+  }
+
+  const sub = Number(subtotal) || 0;
+  if (coupon.minOrderValue && sub < coupon.minOrderValue) {
+    return res.status(400).json({
+      success: false,
+      message: `Minimum subtotal of ₹${coupon.minOrderValue} required for ${coupon.code}.`
+    });
+  }
+
+  let discountAmount = 0;
+  if (coupon.discountType === 'PERCENTAGE') {
+    discountAmount = Math.round((sub * coupon.discountValue) / 100);
+  } else {
+    discountAmount = Number(coupon.discountValue) || 0;
+  }
+
+  discountAmount = Math.min(discountAmount, sub); // Cannot exceed subtotal
+
+  res.json({
+    success: true,
+    coupon: {
+      code: coupon.code,
+      discountType: coupon.discountType,
+      discountValue: coupon.discountValue,
+      discountAmount
+    },
+    message: `Coupon '${coupon.code}' applied successfully! 🎉`
+  });
+});
+
+app.post('/api/coupons', (req, res) => {
+  const { code, discountType, discountValue, minOrderValue, active } = req.body;
+  if (!code || !code.trim()) {
+    return res.status(400).json({ error: "Coupon code is required." });
+  }
+
+  const cleanCode = code.trim().toUpperCase();
+  const exists = (db.coupons || []).find(c => c.code.toUpperCase() === cleanCode);
+  if (exists) {
+    return res.status(400).json({ error: "Coupon code already exists." });
+  }
+
+  const newCoup = {
+    id: 'coup_' + Date.now(),
+    code: cleanCode,
+    discountType: discountType === 'PERCENTAGE' ? 'PERCENTAGE' : 'FLAT_AMOUNT',
+    discountValue: Number(discountValue) || 0,
+    minOrderValue: Number(minOrderValue) || 0,
+    active: active !== undefined ? Boolean(active) : true
+  };
+
+  if (!db.coupons) db.coupons = [];
+  db.coupons.push(newCoup);
+  saveData(db);
+
+  res.status(201).json(newCoup);
+});
+
+app.put('/api/coupons/:id', (req, res) => {
+  const coupon = (db.coupons || []).find(c => c.id === req.params.id);
+  if (coupon) {
+    if (req.body.code) coupon.code = req.body.code.trim().toUpperCase();
+    if (req.body.discountType) coupon.discountType = req.body.discountType;
+    if (req.body.discountValue !== undefined) coupon.discountValue = Number(req.body.discountValue);
+    if (req.body.minOrderValue !== undefined) coupon.minOrderValue = Number(req.body.minOrderValue);
+    if (req.body.active !== undefined) coupon.active = Boolean(req.body.active);
+    saveData(db);
+    return res.json(coupon);
+  }
+  res.status(404).json({ error: "Coupon not found" });
+});
+
+app.delete('/api/coupons/:id', (req, res) => {
+  db.coupons = (db.coupons || []).filter(c => c.id !== req.params.id);
+  saveData(db);
+  res.json({ success: true, id: req.params.id });
+});
 
 // CATEGORIES API
 app.get('/api/categories', (req, res) => {
@@ -491,6 +610,7 @@ app.post('/api/orders', (req, res) => {
       subtotal: req.body.subtotal || 0,
       shippingFee: db.settings.shippingFee || 70,
       discount: req.body.discount || 0,
+      couponCode: req.body.couponCode || null,
       total: req.body.total || 0,
       paymentMethod: "Google Pay / UPI",
       upiId: db.settings.upiId,

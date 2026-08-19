@@ -20,7 +20,7 @@ export default function AdminDashboard({
 }) {
   if (!isOpen) return null;
 
-  const [activeTab, setActiveTab] = useState('overview'); // overview, products, categories, orders, verification, customers, reviews, tracking, settings
+  const [activeTab, setActiveTab] = useState('overview'); // overview, products, categories, coupons, orders, verification, reviews
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   
   // Category State
@@ -38,14 +38,21 @@ export default function AdminDashboard({
   const [catToDelete, setCatToDelete] = useState(null);
   const [reassignCatName, setReassignCatName] = useState('Gifts');
 
+  // Coupon State
+  const [coupons, setCoupons] = useState([
+    { id: "coup_1", code: "WELCOME10", discountType: "PERCENTAGE", discountValue: 10, minOrderValue: 0, active: true },
+    { id: "coup_2", code: "CNMEMORIES", discountType: "FLAT_AMOUNT", discountValue: 100, minOrderValue: 499, active: true }
+  ]);
+  const [couponModalOpen, setCouponModalOpen] = useState(false);
+  const [editingCoupon, setEditingCoupon] = useState(null);
+  const [coupCode, setCoupCode] = useState('');
+  const [coupType, setCoupType] = useState('PERCENTAGE');
+  const [coupValue, setCoupValue] = useState(10);
+  const [coupMinOrder, setCoupMinOrder] = useState(0);
+  const [coupActive, setCoupActive] = useState(true);
+
   // Product Deletion State
   const [productToDelete, setProductToDelete] = useState(null);
-
-  // Optional Courier Tracking Modal State
-  const [courierModalOrder, setCourierModalOrder] = useState(null);
-  const [courierNameInput, setCourierNameInput] = useState('');
-  const [trackingIdInput, setTrackingIdInput] = useState('');
-  const [trackingUrlInput, setTrackingUrlInput] = useState('');
 
   // Admin Product Filtering & Search State
   const [prodSearch, setProdSearch] = useState('');
@@ -72,10 +79,7 @@ export default function AdminDashboard({
     'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=800&q=80'
   ]);
 
-  const [screenshotModalImage, setScreenshotModalImage] = useState(null);
-  const [shippingFeeInput, setShippingFeeInput] = useState(settings?.shippingFee || 70);
-
-  // Fetch categories from backend API
+  // Fetch categories & coupons from API
   useEffect(() => {
     const fetchCats = async () => {
       try {
@@ -86,7 +90,17 @@ export default function AdminDashboard({
         }
       } catch (err) {}
     };
+    const fetchCoups = async () => {
+      try {
+        const res = await fetch('/api/coupons');
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.length) setCoupons(data);
+        }
+      } catch (err) {}
+    };
     fetchCats();
+    fetchCoups();
   }, []);
 
   const handleImageFileUpload = (e) => {
@@ -163,26 +177,81 @@ export default function AdminDashboard({
     setCatToDelete(null);
   };
 
-  const openCourierModal = (ord) => {
-    setCourierModalOrder(ord);
-    setCourierNameInput(ord.courierName || '');
-    setTrackingIdInput(ord.trackingId || '');
-    setTrackingUrlInput(ord.trackingUrl || '');
+  // COUPON HANDLERS
+  const openAddCouponModal = () => {
+    setEditingCoupon(null);
+    setCoupCode('');
+    setCoupType('PERCENTAGE');
+    setCoupValue(10);
+    setCoupMinOrder(0);
+    setCoupActive(true);
+    setCouponModalOpen(true);
   };
 
-  const handleSaveCourierDetails = (e) => {
+  const openEditCouponModal = (coup) => {
+    setEditingCoupon(coup);
+    setCoupCode(coup.code);
+    setCoupType(coup.discountType);
+    setCoupValue(coup.discountValue);
+    setCoupMinOrder(coup.minOrderValue || 0);
+    setCoupActive(coup.active !== false);
+    setCouponModalOpen(true);
+  };
+
+  const handleCouponFormSubmit = async (e) => {
     e.preventDefault();
-    if (!courierModalOrder) return;
+    if (!coupCode.trim()) return;
 
-    onUpdateOrderStatus(
-      courierModalOrder.orderId,
-      courierModalOrder.orderStatus,
-      trackingIdInput,
-      courierNameInput,
-      trackingUrlInput
-    );
+    const codeClean = coupCode.trim().toUpperCase();
+    const payload = {
+      code: codeClean,
+      discountType: coupType,
+      discountValue: Number(coupValue) || 0,
+      minOrderValue: Number(coupMinOrder) || 0,
+      active: coupActive
+    };
 
-    setCourierModalOrder(null);
+    if (editingCoupon) {
+      setCoupons(prev => prev.map(c => c.id === editingCoupon.id ? { ...c, ...payload } : c));
+      try {
+        await fetch(`/api/coupons/${editingCoupon.id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      } catch {}
+    } else {
+      const newCoupObj = { id: 'coup_' + Date.now(), ...payload };
+      setCoupons(prev => [newCoupObj, ...prev]);
+      try {
+        await fetch('/api/coupons', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      } catch {}
+    }
+
+    setCouponModalOpen(false);
+  };
+
+  const handleToggleCouponActive = async (coupId, currentActive) => {
+    const nextVal = !currentActive;
+    setCoupons(prev => prev.map(c => c.id === coupId ? { ...c, active: nextVal } : c));
+    try {
+      await fetch(`/api/coupons/${coupId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ active: nextVal })
+      });
+    } catch {}
+  };
+
+  const handleDeleteCoupon = async (coupId) => {
+    setCoupons(prev => prev.filter(c => c.id !== coupId));
+    try {
+      await fetch(`/api/coupons/${coupId}`, { method: 'DELETE' });
+    } catch {}
   };
 
   const openAddForm = () => {
@@ -330,6 +399,7 @@ export default function AdminDashboard({
           </div>
 
           <button 
+            type="button"
             onClick={() => setMobileSidebarOpen(false)}
             className="mobile-close-btn"
             style={{ color: '#ffffff', display: 'none' }}
@@ -344,12 +414,14 @@ export default function AdminDashboard({
             { id: 'overview', label: 'Dashboard', icon: <LayoutDashboard size={18} /> },
             { id: 'products', label: `Products (${products.length})`, icon: <Package size={18} /> },
             { id: 'categories', label: `Categories (${categories.length})`, icon: <Layers size={18} /> },
+            { id: 'coupons', label: `Coupons (${coupons.length})`, icon: <Tag size={18} /> },
             { id: 'orders', label: `Orders (${orders.length})`, icon: <ShoppingCart size={18} /> },
             { id: 'verification', label: `Payment Proofs (${paymentProofPendingCount})`, icon: <CheckCircle2 size={18} /> },
             { id: 'reviews', label: `Reviews (${reviews.length})`, icon: <MessageSquare size={18} /> }
           ].map(item => (
             <button
               key={item.id}
+              type="button"
               onClick={() => {
                 setActiveTab(item.id);
                 setMobileSidebarOpen(false);
@@ -379,6 +451,7 @@ export default function AdminDashboard({
         <div style={{ padding: '1.25rem 1.5rem', borderTop: '1px solid rgba(255,255,255,0.12)' }}>
           <div style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.7)', marginBottom: '0.65rem' }}>LoggedIn as <strong>Admin 👑</strong></div>
           <button 
+            type="button"
             onClick={onLogout}
             style={{
               width: '100%',
@@ -424,6 +497,7 @@ export default function AdminDashboard({
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <button 
+              type="button"
               onClick={() => setMobileSidebarOpen(true)}
               className="mobile-hamburger-btn"
               style={{ color: 'var(--primary-wine)', display: 'none' }}
@@ -439,7 +513,7 @@ export default function AdminDashboard({
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <button onClick={onClose} style={{ color: 'var(--text-muted)' }} title="Close Admin Portal">
+            <button type="button" onClick={onClose} style={{ color: 'var(--text-muted)' }} title="Close Admin Portal">
               <X size={24} />
             </button>
           </div>
@@ -468,8 +542,8 @@ export default function AdminDashboard({
                 </div>
 
                 <div style={{ background: '#ffffff', padding: '1.25rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-sm)' }}>
-                  <div style={{ fontSize: '0.775rem', color: 'var(--text-muted)', fontWeight: 600 }}>Total Reviews</div>
-                  <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--text-dark)', marginTop: '0.2rem' }}>{reviews.length}</div>
+                  <div style={{ fontSize: '0.775rem', color: 'var(--text-muted)', fontWeight: 600 }}>Active Coupons</div>
+                  <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--text-dark)', marginTop: '0.2rem' }}>{coupons.filter(c => c.active !== false).length}</div>
                 </div>
 
                 <div style={{ background: '#FFF3E0', padding: '1.25rem', borderRadius: 'var(--radius-md)', border: '1px solid #FFE0B2' }}>
@@ -480,17 +554,17 @@ export default function AdminDashboard({
 
               <h3 style={{ fontSize: '1.15rem', color: 'var(--primary-wine)', marginBottom: '0.85rem' }}>Quick Actions</h3>
               <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-                <button onClick={() => setActiveTab('verification')} className="btn-primary" style={{ padding: '0.65rem 1.1rem', fontSize: '0.85rem' }}>
+                <button type="button" onClick={() => setActiveTab('verification')} className="btn-primary" style={{ padding: '0.65rem 1.1rem', fontSize: '0.85rem' }}>
                   <CheckCircle2 size={16} />
                   <span>Verify Payments ({paymentProofPendingCount})</span>
                 </button>
 
-                <button onClick={() => setActiveTab('products')} className="btn-secondary" style={{ padding: '0.65rem 1.1rem', fontSize: '0.85rem' }}>
-                  <Package size={16} />
-                  <span>Manage Products</span>
+                <button type="button" onClick={() => setActiveTab('coupons')} className="btn-secondary" style={{ padding: '0.65rem 1.1rem', fontSize: '0.85rem' }}>
+                  <Tag size={16} />
+                  <span>Manage Coupons ({coupons.length})</span>
                 </button>
 
-                <button onClick={openAddForm} className="btn-primary" style={{ padding: '0.65rem 1.1rem', fontSize: '0.85rem' }}>
+                <button type="button" onClick={openAddForm} className="btn-primary" style={{ padding: '0.65rem 1.1rem', fontSize: '0.85rem', touchAction: 'manipulation' }}>
                   <Plus size={16} />
                   <span>+ Add New Product</span>
                 </button>
@@ -510,12 +584,12 @@ export default function AdminDashboard({
                       placeholder="Search Products..."
                       value={prodSearch}
                       onChange={(e) => setProdSearch(e.target.value)}
-                      style={{ width: '100%', padding: '0.55rem 0.75rem 0.55rem 2.2rem', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-sm)', fontSize: '0.85rem' }}
+                      style={{ width: '100%', padding: '0.55rem 0.75rem 0.55rem 2.2rem', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-sm)', fontSize: '16px' }}
                     />
                   </div>
                 </div>
 
-                <button onClick={openAddForm} className="btn-primary" style={{ padding: '0.55rem 1rem', fontSize: '0.85rem' }}>
+                <button type="button" onClick={openAddForm} className="btn-primary" style={{ padding: '0.55rem 1rem', fontSize: '0.85rem', touchAction: 'manipulation' }}>
                   <Plus size={16} />
                   <span>+ Add Product</span>
                 </button>
@@ -563,8 +637,8 @@ export default function AdminDashboard({
                           </td>
                           <td style={{ padding: '0.75rem' }}>
                             <div style={{ display: 'flex', gap: '0.5rem' }}>
-                              <button onClick={() => openEditForm(p)} style={{ color: 'var(--primary-wine)' }}><Edit size={16} /></button>
-                              <button onClick={() => setProductToDelete(p)} style={{ color: '#A4161A' }}><Trash2 size={16} /></button>
+                              <button type="button" onClick={() => openEditForm(p)} style={{ color: 'var(--primary-wine)' }}><Edit size={16} /></button>
+                              <button type="button" onClick={() => setProductToDelete(p)} style={{ color: '#A4161A' }}><Trash2 size={16} /></button>
                             </div>
                           </td>
                         </tr>
@@ -582,13 +656,14 @@ export default function AdminDashboard({
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
                 <h3 style={{ fontSize: '1.2rem', color: 'var(--primary-wine)', marginBottom: 0 }}>Category Management</h3>
                 <button 
+                  type="button"
                   onClick={() => {
                     setEditingCategory(null);
                     setNewCatName('');
                     setNewCatModalOpen(true);
                   }} 
                   className="btn-primary"
-                  style={{ padding: '0.55rem 1rem', fontSize: '0.85rem' }}
+                  style={{ padding: '0.55rem 1rem', fontSize: '0.85rem', touchAction: 'manipulation' }}
                 >
                   <FolderPlus size={16} />
                   <span>+ Add Category</span>
@@ -601,8 +676,8 @@ export default function AdminDashboard({
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <h4 style={{ fontSize: '1.05rem', color: 'var(--primary-wine)', fontWeight: 800 }}>{cat.name}</h4>
                       <div style={{ display: 'flex', gap: '0.4rem' }}>
-                        <button onClick={() => { setEditingCategory(cat); setNewCatName(cat.name); setNewCatModalOpen(true); }} style={{ color: 'var(--primary-wine)' }}><Edit size={16} /></button>
-                        <button onClick={() => setCatToDelete(cat)} style={{ color: '#A4161A' }}><Trash2 size={16} /></button>
+                        <button type="button" onClick={() => { setEditingCategory(cat); setNewCatName(cat.name); setNewCatModalOpen(true); }} style={{ color: 'var(--primary-wine)' }}><Edit size={16} /></button>
+                        <button type="button" onClick={() => setCatToDelete(cat)} style={{ color: '#A4161A' }}><Trash2 size={16} /></button>
                       </div>
                     </div>
                   </div>
@@ -611,7 +686,80 @@ export default function AdminDashboard({
             </div>
           )}
 
-          {/* TAB 4: ORDERS */}
+          {/* TAB 4: COUPONS MANAGEMENT */}
+          {activeTab === 'coupons' && (
+            <div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
+                <h3 style={{ fontSize: '1.2rem', color: 'var(--primary-wine)', marginBottom: 0 }}>Coupon & Promo Codes</h3>
+                <button 
+                  type="button"
+                  onClick={openAddCouponModal}
+                  className="btn-primary"
+                  style={{ padding: '0.55rem 1rem', fontSize: '0.85rem', touchAction: 'manipulation' }}
+                >
+                  <Plus size={16} />
+                  <span>+ Add Coupon Code</span>
+                </button>
+              </div>
+
+              <div style={{ background: '#ffffff', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)', overflowX: 'auto' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem', minWidth: '600px' }}>
+                  <thead>
+                    <tr style={{ background: 'var(--bg-cream)', textAlign: 'left', borderBottom: '1px solid var(--border-subtle)' }}>
+                      <th style={{ padding: '0.75rem' }}>Coupon Code</th>
+                      <th style={{ padding: '0.75rem' }}>Discount</th>
+                      <th style={{ padding: '0.75rem' }}>Min Order</th>
+                      <th style={{ padding: '0.75rem' }}>Status</th>
+                      <th style={{ padding: '0.75rem' }}>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {coupons.length === 0 ? (
+                      <tr>
+                        <td colSpan={5} style={{ textAlign: 'center', padding: '2.5rem', color: 'var(--text-muted)' }}>
+                          No coupon codes created yet. Click "+ Add Coupon Code" to create your first promo discount.
+                        </td>
+                      </tr>
+                    ) : (
+                      coupons.map((coup) => (
+                        <tr key={coup.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                          <td style={{ padding: '0.75rem' }}>
+                            <span style={{ fontWeight: 800, color: 'var(--primary-wine)', background: 'var(--bg-cream)', padding: '0.2rem 0.6rem', borderRadius: 'var(--radius-full)', letterSpacing: '0.05em' }}>
+                              {coup.code}
+                            </span>
+                          </td>
+                          <td style={{ padding: '0.75rem' }}>
+                            <strong>{coup.discountType === 'PERCENTAGE' ? `${coup.discountValue}% OFF` : `₹${coup.discountValue} OFF`}</strong>
+                          </td>
+                          <td style={{ padding: '0.75rem' }}>
+                            <span>{coup.minOrderValue > 0 ? `₹${coup.minOrderValue}` : 'No Minimum'}</span>
+                          </td>
+                          <td style={{ padding: '0.75rem' }}>
+                            <button 
+                              type="button" 
+                              onClick={() => handleToggleCouponActive(coup.id, coup.active !== false)}
+                              className="btn-secondary"
+                              style={{ padding: '0.25rem 0.65rem', fontSize: '0.75rem', background: coup.active !== false ? '#E8F5E9' : '#FFEBEE', color: coup.active !== false ? '#2D6A4F' : '#A4161A', fontWeight: 700 }}
+                            >
+                              {coup.active !== false ? 'Active ✓' : 'Inactive ✖'}
+                            </button>
+                          </td>
+                          <td style={{ padding: '0.75rem' }}>
+                            <div style={{ display: 'flex', gap: '0.5rem' }}>
+                              <button type="button" onClick={() => openEditCouponModal(coup)} style={{ color: 'var(--primary-wine)' }}><Edit size={16} /></button>
+                              <button type="button" onClick={() => handleDeleteCoupon(coup.id)} style={{ color: '#A4161A' }}><Trash2 size={16} /></button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 5: ORDERS */}
           {activeTab === 'orders' && (
             <div>
               <h3 style={{ fontSize: '1.2rem', color: 'var(--primary-wine)', marginBottom: '1.25rem' }}>Customer Orders</h3>
@@ -632,7 +780,7 @@ export default function AdminDashboard({
             </div>
           )}
 
-          {/* TAB 5: PAYMENT VERIFICATION */}
+          {/* TAB 6: PAYMENT VERIFICATION */}
           {activeTab === 'verification' && (
             <div>
               <h3 style={{ fontSize: '1.2rem', color: 'var(--primary-wine)', marginBottom: '1.25rem' }}>Payment Proof Verification</h3>
@@ -652,8 +800,8 @@ export default function AdminDashboard({
                         </div>
 
                         <div style={{ display: 'flex', gap: '0.5rem' }}>
-                          <button onClick={() => onVerifyPayment(ord.orderId, 'Payment Verified')} className="btn-primary" style={{ padding: '0.4rem 0.85rem', fontSize: '0.775rem', background: '#2D6A4F' }}>Verify</button>
-                          <button onClick={() => onVerifyPayment(ord.orderId, 'Payment Rejected', 'Invalid screenshot')} className="btn-secondary" style={{ padding: '0.4rem 0.85rem', fontSize: '0.775rem', color: '#A4161A' }}>Reject</button>
+                          <button type="button" onClick={() => onVerifyPayment(ord.orderId, 'Payment Verified')} className="btn-primary" style={{ padding: '0.4rem 0.85rem', fontSize: '0.775rem', background: '#2D6A4F' }}>Verify</button>
+                          <button type="button" onClick={() => onVerifyPayment(ord.orderId, 'Payment Rejected', 'Invalid screenshot')} className="btn-secondary" style={{ padding: '0.4rem 0.85rem', fontSize: '0.775rem', color: '#A4161A' }}>Reject</button>
                         </div>
                       </div>
                     </div>
@@ -676,10 +824,10 @@ export default function AdminDashboard({
                       <p style={{ fontSize: '0.85rem', fontStyle: 'italic', margin: '0.2rem 0' }}>"{rev.review}"</p>
                     </div>
                     <div style={{ display: 'flex', gap: '0.4rem' }}>
-                      <button onClick={() => onToggleReviewVisibility(rev.id, !(rev.published !== false))} className="btn-secondary" style={{ padding: '0.35rem 0.65rem', fontSize: '0.75rem' }}>
+                      <button type="button" onClick={() => onToggleReviewVisibility(rev.id, !(rev.published !== false))} className="btn-secondary" style={{ padding: '0.35rem 0.65rem', fontSize: '0.75rem' }}>
                         {rev.published !== false ? 'Hide' : 'Publish'}
                       </button>
-                      <button onClick={() => onDeleteReview(rev.id)} style={{ color: '#A4161A', padding: '0.35rem' }}><Trash2 size={16} /></button>
+                      <button type="button" onClick={() => onDeleteReview(rev.id)} style={{ color: '#A4161A', padding: '0.35rem' }}><Trash2 size={16} /></button>
                     </div>
                   </div>
                 ))}
@@ -697,77 +845,77 @@ export default function AdminDashboard({
           inset: 0,
           background: 'rgba(0,0,0,0.85)',
           backdropFilter: 'blur(6px)',
-          zIndex: 1000,
+          zIndex: 10000,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          padding: '1.5rem',
+          padding: '1rem',
           overflowY: 'auto'
         }}>
           <div className="glass-card" style={{
             background: '#ffffff',
-            width: '100%',
+            width: '95vw',
             maxWidth: '650px',
             maxHeight: '92vh',
             overflowY: 'auto',
             borderRadius: 'var(--radius-lg)',
-            padding: '2.5rem 2rem',
+            padding: '2rem 1.5rem',
             position: 'relative'
           }}>
-            <button onClick={() => setProductFormOpen(false)} style={{ position: 'absolute', top: '1.25rem', right: '1.25rem', color: 'var(--text-muted)' }}>
-              <X size={22} />
+            <button type="button" onClick={() => setProductFormOpen(false)} style={{ position: 'absolute', top: '1rem', right: '1rem', color: 'var(--text-muted)' }}>
+              <X size={24} />
             </button>
 
-            <h3 style={{ fontSize: '1.5rem', color: 'var(--primary-wine)', fontWeight: 800, marginBottom: '1.5rem' }}>
+            <h3 style={{ fontSize: '1.4rem', color: 'var(--primary-wine)', fontWeight: 800, marginBottom: '1.25rem' }}>
               {editingProduct ? 'Edit Product' : '+ Add New Product'}
             </h3>
 
-            <form onSubmit={handleProductSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+            <form onSubmit={handleProductSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
               
               <div>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.35rem' }}>Product Name *</label>
-                <input required type="text" placeholder="e.g. Custom LED Memory Frame" value={name} onChange={(e) => setName(e.target.value)} style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', fontSize: '0.9rem' }} />
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.3rem' }}>Product Name *</label>
+                <input required type="text" placeholder="e.g. Custom LED Memory Frame" value={name} onChange={(e) => setName(e.target.value)} style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', fontSize: '16px' }} />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '0.85rem' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.35rem' }}>Product Code</label>
-                  <input type="text" value={code} onChange={(e) => setCode(e.target.value)} style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', fontSize: '0.9rem' }} />
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.3rem' }}>Product Code</label>
+                  <input type="text" value={code} onChange={(e) => setCode(e.target.value)} style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', fontSize: '16px' }} />
                 </div>
                 <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.3rem' }}>
                     <label style={{ fontSize: '0.85rem', fontWeight: 700 }}>Category *</label>
                     <button type="button" onClick={() => { setNewCatName(''); setEditingCategory(null); setNewCatModalOpen(true); }} style={{ fontSize: '0.75rem', color: 'var(--primary-wine)', fontWeight: 700 }}>+ Add Category</button>
                   </div>
-                  <select value={category} onChange={(e) => setCategory(e.target.value)} style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', fontSize: '0.9rem' }}>
+                  <select value={category} onChange={(e) => setCategory(e.target.value)} style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', fontSize: '16px' }}>
                     {categories.map(cat => <option key={cat.id} value={cat.name}>{cat.name}</option>)}
                   </select>
                 </div>
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.35rem' }}>Description</label>
-                <textarea rows={3} placeholder="Enter product specifications, material quality, lighting features..." value={description} onChange={(e) => setDescription(e.target.value)} style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', fontSize: '0.9rem' }} />
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.3rem' }}>Description</label>
+                <textarea rows={3} placeholder="Enter product specifications, material quality, lighting features..." value={description} onChange={(e) => setDescription(e.target.value)} style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', fontSize: '16px' }} />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(100px, 1fr))', gap: '0.75rem' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.35rem' }}>MRP Price (₹)</label>
-                  <input type="number" required value={price} onChange={(e) => setPrice(e.target.value)} style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', fontSize: '0.9rem' }} />
+                  <label style={{ display: 'block', fontSize: '0.825rem', fontWeight: 700, marginBottom: '0.3rem' }}>MRP (₹)</label>
+                  <input type="number" required value={price} onChange={(e) => setPrice(e.target.value)} style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', fontSize: '16px' }} />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.35rem' }}>Sale Price (₹) *</label>
-                  <input type="number" required value={salePrice} onChange={(e) => setSalePrice(e.target.value)} style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', fontSize: '0.9rem' }} />
+                  <label style={{ display: 'block', fontSize: '0.825rem', fontWeight: 700, marginBottom: '0.3rem' }}>Sale Price (₹) *</label>
+                  <input type="number" required value={salePrice} onChange={(e) => setSalePrice(e.target.value)} style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', fontSize: '16px' }} />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.35rem' }}>Stock *</label>
-                  <input type="number" required value={stock} onChange={(e) => setStock(e.target.value)} style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', fontSize: '0.9rem' }} />
+                  <label style={{ display: 'block', fontSize: '0.825rem', fontWeight: 700, marginBottom: '0.3rem' }}>Stock *</label>
+                  <input type="number" required value={stock} onChange={(e) => setStock(e.target.value)} style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', fontSize: '16px' }} />
                 </div>
               </div>
 
               {/* Image Upload Area */}
               <div>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.35rem' }}>Product Images</label>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.3rem' }}>Product Images</label>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.75rem 1rem', borderRadius: 'var(--radius-sm)', border: '1px dashed var(--primary-wine)', background: 'var(--bg-cream)', cursor: 'pointer', fontSize: '0.85rem', color: 'var(--primary-wine)', fontWeight: 600 }}>
                   <Upload size={16} />
                   <span>Choose Image File(s)</span>
@@ -785,22 +933,22 @@ export default function AdminDashboard({
                 )}
               </div>
 
-              <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap', marginTop: '0.5rem' }}>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem', cursor: 'pointer' }}>
+              <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', marginTop: '0.35rem' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.825rem', cursor: 'pointer' }}>
                   <input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} />
-                  <span>Featured Product</span>
+                  <span>Featured</span>
                 </label>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem', cursor: 'pointer' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.825rem', cursor: 'pointer' }}>
                   <input type="checkbox" checked={bestSeller} onChange={(e) => setBestSeller(e.target.checked)} />
-                  <span>Bestseller Badge</span>
+                  <span>Bestseller</span>
                 </label>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem', cursor: 'pointer' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.825rem', cursor: 'pointer' }}>
                   <input type="checkbox" checked={newArrival} onChange={(e) => setNewArrival(e.target.checked)} />
-                  <span>New Arrival Badge</span>
+                  <span>New Arrival</span>
                 </label>
               </div>
 
-              <button type="submit" className="btn-primary" style={{ width: '100%', padding: '0.9rem', fontSize: '1rem', marginTop: '1rem' }}>
+              <button type="submit" className="btn-primary" style={{ width: '100%', padding: '0.85rem', fontSize: '1rem', marginTop: '0.5rem' }}>
                 <span>{editingProduct ? 'Save Product Changes' : 'Publish Product to Store'}</span>
               </button>
 
@@ -811,16 +959,16 @@ export default function AdminDashboard({
 
       {/* 4. MODAL: ADD / EDIT CATEGORY */}
       {newCatModalOpen && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.85)', zIndex: 1010, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1.5rem' }}>
-          <div className="glass-card" style={{ background: '#ffffff', width: '100%', maxWidth: '420px', borderRadius: 'var(--radius-lg)', padding: '2rem', position: 'relative' }}>
-            <button onClick={() => setNewCatModalOpen(false)} style={{ position: 'absolute', top: '1rem', right: '1rem' }}><X size={20} /></button>
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.85)', zIndex: 10010, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
+          <div className="glass-card" style={{ background: '#ffffff', width: '92vw', maxWidth: '420px', borderRadius: 'var(--radius-lg)', padding: '2rem 1.5rem', position: 'relative' }}>
+            <button type="button" onClick={() => setNewCatModalOpen(false)} style={{ position: 'absolute', top: '1rem', right: '1rem' }}><X size={22} /></button>
             <h3 style={{ fontSize: '1.3rem', color: 'var(--primary-wine)', fontWeight: 800, marginBottom: '1.25rem' }}>
               {editingCategory ? 'Edit Category Name' : '+ Add New Category'}
             </h3>
             <form onSubmit={editingCategory ? handleUpdateCategorySubmit : handleAddCategorySubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.35rem' }}>Category Name *</label>
-                <input required type="text" placeholder="e.g. Acrylic Frames, Rose Domes" value={newCatName} onChange={(e) => setNewCatName(e.target.value)} style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', fontSize: '0.9rem' }} />
+                <input required type="text" placeholder="e.g. Acrylic Frames, Rose Domes" value={newCatName} onChange={(e) => setNewCatName(e.target.value)} style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', fontSize: '16px' }} />
               </div>
               <button type="submit" className="btn-primary" style={{ padding: '0.85rem', fontSize: '0.95rem' }}>
                 <span>{editingCategory ? 'Update Category' : 'Save Category'}</span>
@@ -830,34 +978,48 @@ export default function AdminDashboard({
         </div>
       )}
 
-      {/* 5. MODAL: DELETE PRODUCT CONFIRMATION */}
-      {productToDelete && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.85)', zIndex: 1010, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1.5rem' }}>
-          <div className="glass-card" style={{ background: '#ffffff', width: '100%', maxWidth: '420px', borderRadius: 'var(--radius-lg)', padding: '2rem', textAlign: 'center' }}>
-            <AlertTriangle size={42} color="#A4161A" style={{ margin: '0 auto 1rem auto' }} />
-            <h3 style={{ fontSize: '1.25rem', color: '#A4161A', fontWeight: 800, marginBottom: '0.5rem' }}>Delete Product?</h3>
-            <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', marginBottom: '1.5rem' }}>Are you sure you want to permanently delete <strong>{productToDelete.name}</strong> from your catalog?</p>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
-              <button onClick={() => setProductToDelete(null)} className="btn-secondary">Cancel</button>
-              <button onClick={confirmDeleteProduct} className="btn-primary" style={{ background: '#A4161A' }}>Delete</button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* 5. MODAL: ADD / EDIT COUPON CODE */}
+      {couponModalOpen && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.85)', zIndex: 10010, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
+          <div className="glass-card" style={{ background: '#ffffff', width: '92vw', maxWidth: '460px', borderRadius: 'var(--radius-lg)', padding: '2rem 1.5rem', position: 'relative' }}>
+            <button type="button" onClick={() => setCouponModalOpen(false)} style={{ position: 'absolute', top: '1rem', right: '1rem' }}><X size={22} /></button>
+            <h3 style={{ fontSize: '1.3rem', color: 'var(--primary-wine)', fontWeight: 800, marginBottom: '1.25rem' }}>
+              {editingCoupon ? 'Edit Coupon Code' : '+ Add Coupon Code'}
+            </h3>
+            <form onSubmit={handleCouponFormSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.35rem' }}>Coupon Code *</label>
+                <input required type="text" placeholder="e.g. WELCOME10, FESTIVE20" value={coupCode} onChange={(e) => setCoupCode(e.target.value.toUpperCase())} style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', fontSize: '16px', textTransform: 'uppercase' }} />
+              </div>
 
-      {/* 6. MODAL: DELETE CATEGORY CONFIRMATION */}
-      {catToDelete && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.85)', zIndex: 1010, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1.5rem' }}>
-          <div className="glass-card" style={{ background: '#ffffff', width: '100%', maxWidth: '440px', borderRadius: 'var(--radius-lg)', padding: '2rem' }}>
-            <h3 style={{ fontSize: '1.25rem', color: '#A4161A', fontWeight: 800, marginBottom: '0.5rem' }}>Delete Category "{catToDelete.name}"?</h3>
-            <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '1rem' }}>Products in this category will be reassigned to:</p>
-            <select value={reassignCatName} onChange={(e) => setReassignCatName(e.target.value)} style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', marginBottom: '1.5rem', fontSize: '0.9rem' }}>
-              {categories.filter(c => c.id !== catToDelete.id).map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
-            </select>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
-              <button onClick={() => setCatToDelete(null)} className="btn-secondary">Cancel</button>
-              <button onClick={handleConfirmDeleteCategory} className="btn-primary" style={{ background: '#A4161A' }}>Confirm Delete</button>
-            </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.85rem' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.35rem' }}>Discount Type *</label>
+                  <select value={coupType} onChange={(e) => setCoupType(e.target.value)} style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', fontSize: '16px' }}>
+                    <option value="PERCENTAGE">Percentage (%)</option>
+                    <option value="FLAT_AMOUNT">Flat Amount (₹)</option>
+                  </select>
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.35rem' }}>Discount Value *</label>
+                  <input required type="number" value={coupValue} onChange={(e) => setCoupValue(e.target.value)} style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', fontSize: '16px' }} />
+                </div>
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.35rem' }}>Minimum Order Subtotal (₹)</label>
+                <input type="number" value={coupMinOrder} onChange={(e) => setCoupMinOrder(e.target.value)} style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', fontSize: '16px' }} />
+              </div>
+
+              <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem', cursor: 'pointer' }}>
+                <input type="checkbox" checked={coupActive} onChange={(e) => setCoupActive(e.target.checked)} />
+                <span>Coupon Active (Customers can apply)</span>
+              </label>
+
+              <button type="submit" className="btn-primary" style={{ padding: '0.85rem', fontSize: '0.95rem' }}>
+                <span>{editingCoupon ? 'Update Coupon' : 'Save Coupon Code'}</span>
+              </button>
+            </form>
           </div>
         </div>
       )}
