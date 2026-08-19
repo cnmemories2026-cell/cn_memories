@@ -93,7 +93,7 @@ export default function Footer({
               <li><button onClick={() => onNavigateSection('shop')} style={{ color: 'inherit' }}>Shop All Gifts</button></li>
               <li><button onClick={() => onNavigateSection('shop')} style={{ color: 'inherit' }}>Custom Keepsakes</button></li>
               <li><button onClick={onOpenTracking} style={{ color: 'inherit' }}>Track Your Order 📦</button></li>
-              <li><button onClick={() => onNavigateSection('faq')} style={{ color: 'inherit' }}>FAQs & Delivery Info</button></li>
+              <li><button onClick={() => onNavigateSection('reviews')} style={{ color: 'inherit' }}>Customer Reviews ❤️</button></li>
             </ul>
           </div>
 
@@ -108,7 +108,7 @@ export default function Footer({
               Our Studio
             </h4>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '0.75rem', fontSize: '0.9rem', color: '#CCCCCC' }}>
-              <li><button onClick={() => onNavigateSection('about')} style={{ color: 'inherit' }}>About CN Memories</button></li>
+              <li><button onClick={() => onNavigateSection('shop')} style={{ color: 'inherit' }}>CN Memories Catalog</button></li>
               <li><button onClick={() => onNavigateSection('reviews')} style={{ color: 'inherit' }}>Customer Love Stories</button></li>
               <li><span style={{ color: '#888888' }}>Privacy & Terms</span></li>
               <li>
@@ -166,7 +166,7 @@ export default function Footer({
           borderTop: '1px solid rgba(255, 255, 255, 0.1)',
           paddingTop: '1.75rem',
           display: 'flex',
-          justifycontent: 'space-between',
+          justify.content: 'space-between',
           alignItems: 'center',
           flexWrap: 'wrap',
           gap: '1rem',

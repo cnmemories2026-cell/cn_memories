@@ -133,12 +133,6 @@ export default function Header({
               Custom Gifts ✨
             </button>
             <button 
-              onClick={() => handleNavClick('about')}
-              style={{ fontWeight: 600, color: 'var(--text-dark)', fontSize: '0.95rem' }}
-            >
-              About Us
-            </button>
-            <button 
               onClick={onOpenMyOrders}
               style={{
                 fontWeight: 700,

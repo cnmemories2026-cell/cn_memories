@@ -7,8 +7,6 @@ import SpecialOffer from './components/SpecialOffer';
 import BestSellers from './components/BestSellers';
 import PersonalizedGifts from './components/PersonalizedGifts';
 import CustomerReviews from './components/CustomerReviews';
-import AboutBrand from './components/AboutBrand';
-import FAQAccordion from './components/FAQAccordion';
 import SocialGallery from './components/SocialGallery';
 import Footer from './components/Footer';
 
@@ -565,10 +563,6 @@ export default function App() {
           }}
           products={products}
         />
-
-        <AboutBrand />
-
-        <FAQAccordion />
 
         <SocialGallery />
       </main>

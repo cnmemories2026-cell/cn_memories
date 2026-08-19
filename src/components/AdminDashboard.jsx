@@ -70,7 +70,7 @@ export default function AdminDashboard({
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState(999);
   const [salePrice, setSalePrice] = useState(799);
-  const [stock, setStock] = useState(25);
+  const [stock, setStock] = useState(20);
   const [featured, setFeatured] = useState(false);
   const [bestSeller, setBestSeller] = useState(false);
   const [newArrival, setNewArrival] = useState(true);
@@ -587,6 +587,14 @@ export default function AdminDashboard({
                       style={{ width: '100%', padding: '0.55rem 0.75rem 0.55rem 2.2rem', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-sm)', fontSize: '16px' }}
                     />
                   </div>
+
+                  {/* STOCK FILTER OPTIONS */}
+                  <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
+                    <button type="button" onClick={() => setFilterStock('ALL')} style={{ padding: '0.4rem 0.75rem', fontSize: '0.775rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', background: filterStock === 'ALL' ? 'var(--primary-wine)' : '#fff', color: filterStock === 'ALL' ? '#fff' : 'var(--text-dark)', fontWeight: 700, cursor: 'pointer' }}>All Stock</button>
+                    <button type="button" onClick={() => setFilterStock('IN')} style={{ padding: '0.4rem 0.75rem', fontSize: '0.775rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', background: filterStock === 'IN' ? '#2D6A4F' : '#fff', color: filterStock === 'IN' ? '#fff' : '#2D6A4F', fontWeight: 700, cursor: 'pointer' }}>In Stock</button>
+                    <button type="button" onClick={() => setFilterStock('LOW')} style={{ padding: '0.4rem 0.75rem', fontSize: '0.775rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', background: filterStock === 'LOW' ? '#E65100' : '#fff', color: filterStock === 'LOW' ? '#fff' : '#E65100', fontWeight: 700, cursor: 'pointer' }}>Low (≤5)</button>
+                    <button type="button" onClick={() => setFilterStock('OUT')} style={{ padding: '0.4rem 0.75rem', fontSize: '0.775rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', background: filterStock === 'OUT' ? '#A4161A' : '#fff', color: filterStock === 'OUT' ? '#fff' : '#A4161A', fontWeight: 700, cursor: 'pointer' }}>Out of Stock</button>
+                  </div>
                 </div>
 
                 <button type="button" onClick={openAddForm} className="btn-primary" style={{ padding: '0.55rem 1rem', fontSize: '0.85rem', touchAction: 'manipulation' }}>
@@ -603,7 +611,7 @@ export default function AdminDashboard({
                       <th style={{ padding: '0.75rem' }}>Product / Code</th>
                       <th style={{ padding: '0.75rem' }}>Category</th>
                       <th style={{ padding: '0.75rem' }}>Price</th>
-                      <th style={{ padding: '0.75rem' }}>Stock</th>
+                      <th style={{ padding: '0.75rem' }}>Stock Status</th>
                       <th style={{ padding: '0.75rem' }}>Actions</th>
                     </tr>
                   </thead>
@@ -633,7 +641,16 @@ export default function AdminDashboard({
                             <strong style={{ color: 'var(--primary-wine)' }}>₹{p.salePrice}</strong>
                           </td>
                           <td style={{ padding: '0.75rem' }}>
-                            <span style={{ color: p.stock <= 5 ? '#A4161A' : '#2D6A4F', fontWeight: 700 }}>{p.stock}</span>
+                            <span style={{
+                              background: p.stock > 5 ? '#E8F5E9' : p.stock > 0 ? '#FFF3E0' : '#FFEBEE',
+                              color: p.stock > 5 ? '#2D6A4F' : p.stock > 0 ? '#E65100' : '#A4161A',
+                              padding: '0.2rem 0.6rem',
+                              borderRadius: 'var(--radius-full)',
+                              fontSize: '0.75rem',
+                              fontWeight: 700
+                            }}>
+                              {p.stock > 5 ? `In Stock (${p.stock})` : p.stock > 0 ? `Low (${p.stock})` : 'Out of Stock (0)'}
+                            </span>
                           </td>
                           <td style={{ padding: '0.75rem' }}>
                             <div style={{ display: 'flex', gap: '0.5rem' }}>
@@ -908,8 +925,20 @@ export default function AdminDashboard({
                   <input type="number" required value={salePrice} onChange={(e) => setSalePrice(e.target.value)} style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', fontSize: '16px' }} />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.825rem', fontWeight: 700, marginBottom: '0.3rem' }}>Stock *</label>
+                  <label style={{ display: 'block', fontSize: '0.825rem', fontWeight: 700, marginBottom: '0.3rem' }}>Stock Quantity *</label>
                   <input type="number" required value={stock} onChange={(e) => setStock(e.target.value)} style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', fontSize: '16px' }} />
+                </div>
+              </div>
+
+              {/* QUICK STOCK PRESET OPTION BUTTONS */}
+              <div>
+                <label style={{ display: 'block', fontSize: '0.775rem', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '0.35rem' }}>Quick Stock Option Buttons:</label>
+                <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+                  <button type="button" onClick={() => setStock(0)} style={{ padding: '0.35rem 0.65rem', fontSize: '0.75rem', borderRadius: 'var(--radius-full)', background: Number(stock) === 0 ? '#A4161A' : '#FFEBEE', color: Number(stock) === 0 ? '#fff' : '#A4161A', fontWeight: 700, border: '1px solid #A4161A', cursor: 'pointer' }}>Out of Stock (0)</button>
+                  <button type="button" onClick={() => setStock(5)} style={{ padding: '0.35rem 0.65rem', fontSize: '0.75rem', borderRadius: 'var(--radius-full)', background: Number(stock) === 5 ? '#E65100' : '#FFF3E0', color: Number(stock) === 5 ? '#fff' : '#E65100', fontWeight: 700, border: '1px solid #E65100', cursor: 'pointer' }}>Low Stock (5)</button>
+                  <button type="button" onClick={() => setStock(20)} style={{ padding: '0.35rem 0.65rem', fontSize: '0.75rem', borderRadius: 'var(--radius-full)', background: Number(stock) === 20 ? '#2D6A4F' : '#E8F5E9', color: Number(stock) === 20 ? '#fff' : '#2D6A4F', fontWeight: 700, border: '1px solid #2D6A4F', cursor: 'pointer' }}>In Stock (20)</button>
+                  <button type="button" onClick={() => setStock(50)} style={{ padding: '0.35rem 0.65rem', fontSize: '0.75rem', borderRadius: 'var(--radius-full)', background: Number(stock) === 50 ? 'var(--primary-wine)' : 'var(--bg-cream)', color: Number(stock) === 50 ? '#fff' : 'var(--primary-wine)', fontWeight: 700, border: '1px solid var(--primary-wine)', cursor: 'pointer' }}>Bulk (50)</button>
+                  <button type="button" onClick={() => setStock(100)} style={{ padding: '0.35rem 0.65rem', fontSize: '0.75rem', borderRadius: 'var(--radius-full)', background: Number(stock) === 100 ? 'var(--primary-wine)' : 'var(--bg-cream)', color: Number(stock) === 100 ? '#fff' : 'var(--primary-wine)', fontWeight: 700, border: '1px solid var(--primary-wine)', cursor: 'pointer' }}>100 Units</button>
                 </div>
               </div>
 
