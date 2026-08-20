@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Heart } from 'lucide-react';
+import { ArrowRight, Heart, Crown } from 'lucide-react';
 
 export default function SpecialOffer({ onShopNow }) {
   return (
@@ -12,7 +12,7 @@ export default function SpecialOffer({ onShopNow }) {
           position: 'relative',
           borderRadius: 'var(--radius-lg)',
           overflow: 'hidden',
-          background: 'linear-gradient(135deg, #FF6B35 0%, #E85D04 100%)',
+          background: 'linear-gradient(135deg, #0F1C3F 0%, #0A132C 100%)',
           color: '#ffffff',
           padding: '4rem 3rem',
           boxShadow: 'var(--shadow-lg)',
@@ -20,7 +20,8 @@ export default function SpecialOffer({ onShopNow }) {
           alignItems: 'center',
           justifyContent: 'space-between',
           flexWrap: 'wrap',
-          gap: '2rem'
+          gap: '2rem',
+          border: '2px solid var(--accent-gold)'
         }}>
           {/* Subtle Decorative Circle Overlay */}
           <div style={{
@@ -30,7 +31,7 @@ export default function SpecialOffer({ onShopNow }) {
             width: '500px',
             height: '500px',
             borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(255, 209, 102, 0.25) 0%, transparent 70%)',
+            background: 'radial-gradient(circle, rgba(212, 175, 55, 0.25) 0%, transparent 70%)',
             pointerEvents: 'none'
           }} />
 
@@ -40,7 +41,9 @@ export default function SpecialOffer({ onShopNow }) {
               display: 'inline-flex',
               alignItems: 'center',
               gap: '0.4rem',
-              background: 'rgba(255, 255, 255, 0.2)',
+              background: 'rgba(212, 175, 55, 0.2)',
+              color: 'var(--accent-gold-light)',
+              border: '1px solid var(--accent-gold)',
               padding: '0.35rem 0.9rem',
               borderRadius: 'var(--radius-full)',
               fontSize: '0.825rem',
@@ -49,8 +52,8 @@ export default function SpecialOffer({ onShopNow }) {
               letterSpacing: '0.08em',
               marginBottom: '1rem'
             }}>
-              <Heart size={14} fill="#ffffff" />
-              <span>Limited Time Celebration Offer</span>
+              <Crown size={14} color="var(--accent-gold-light)" />
+              <span>Limited Time Royal Offer</span>
             </div>
 
             <h2 style={{
@@ -63,7 +66,7 @@ export default function SpecialOffer({ onShopNow }) {
             </h2>
 
             <p style={{
-              color: '#FFE5D9',
+              color: '#E2E8F0',
               fontSize: '1.1rem',
               marginBottom: '2rem',
               lineHeight: 1.6
@@ -75,8 +78,8 @@ export default function SpecialOffer({ onShopNow }) {
               onClick={onShopNow}
               className="btn-3d"
               style={{
-                background: '#ffffff',
-                color: 'var(--primary-orange-dark)',
+                background: 'linear-gradient(135deg, #D4AF37 0%, #B89218 100%)',
+                color: '#0F1C3F',
                 padding: '0.95rem 2.25rem',
                 borderRadius: 'var(--radius-full)',
                 fontWeight: 800,
@@ -84,7 +87,8 @@ export default function SpecialOffer({ onShopNow }) {
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '0.6rem',
-                boxShadow: '0 8px 20px rgba(0,0,0,0.15)'
+                boxShadow: '0 8px 20px rgba(0,0,0,0.25)',
+                border: '1px solid #F4D068'
               }}
             >
               <span>Explore Special Offers 🎁</span>
@@ -99,9 +103,9 @@ export default function SpecialOffer({ onShopNow }) {
             width: '260px',
             height: '260px',
             borderRadius: '50%',
-            border: '4px solid rgba(255, 255, 255, 0.4)',
+            border: '4px solid var(--accent-gold)',
             overflow: 'hidden',
-            boxShadow: '0 12px 30px rgba(0,0,0,0.2)',
+            boxShadow: '0 12px 30px rgba(0,0,0,0.3)',
             flexShrink: 0
           }}>
             <img 

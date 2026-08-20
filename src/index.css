@@ -1,45 +1,54 @@
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&display=swap');
 
 :root {
-  /* Warm & Trendy Store Palette */
-  --bg-cream: #FAF6F0;
-  --bg-peach: #FFE5D9;
-  --bg-beige: #F4EBE1;
+  /* Luxury Gold & Navy Blue Store Palette */
+  --bg-cream: #FAF8F5;
+  --bg-peach: #F0EAD6;
+  --bg-beige: #E6DFCD;
   --bg-card: #FFFFFF;
   
-  /* Primary Brand Action: Warm Orange & Coral */
-  --primary-orange: #FF6B35;
-  --primary-orange-dark: #E85D04;
-  --primary-orange-light: #FF8C61;
-  --orange-soft: rgba(255, 107, 53, 0.08);
+  /* Primary Action: Royal Navy Blue */
+  --primary-navy: #0F1C3F;
+  --primary-navy-dark: #0A132C;
+  --primary-navy-light: #243763;
+  --navy-soft: rgba(15, 28, 63, 0.08);
 
-  /* Legacy Aliases mapping to Primary Warm Orange for backward safety */
-  --primary-wine: var(--primary-orange);
-  --primary-wine-dark: var(--primary-orange-dark);
-  --primary-wine-light: var(--primary-orange-light);
-  --wine-soft: var(--orange-soft);
-  --bg-blush: var(--bg-peach);
+  /* Royal Gold Palette */
+  --accent-gold: #D4AF37;
+  --accent-gold-light: #F4D068;
+  --accent-gold-dark: #B89218;
+  --gold-soft: rgba(212, 175, 55, 0.12);
 
-  /* Accent Palette */
-  --accent-peach: #FFD8BE;
-  --accent-yellow: #FFD166;
-  --accent-coral: #F95738;
+  /* Legacy & Synonym Aliases mapping for 100% system safety */
+  --primary-orange: var(--primary-navy);
+  --primary-orange-dark: var(--primary-navy-dark);
+  --primary-orange-light: var(--accent-gold);
+  --primary-wine: var(--primary-navy);
+  --primary-wine-dark: var(--primary-navy-dark);
+  --primary-wine-light: var(--accent-gold);
+  --wine-soft: var(--navy-soft);
+  --orange-soft: var(--navy-soft);
+  --bg-blush: #EBF2FA;
+
+  /* Secondary Supporting Accents */
+  --accent-peach: #EBF2FA;
+  --accent-yellow: #F4D068;
+  --accent-coral: #D4AF37;
   --accent-green: #2EC4B6;
-  --accent-gold: #FFB703;
-  --accent-rose: #FF9F1C;
+  --accent-rose: #D4AF37;
   
   /* Typography & Neutrals */
-  --text-dark: #2B2D42;
-  --text-muted: #6C757D;
-  --text-light: #9A9EAB;
+  --text-dark: #0B132B;
+  --text-muted: #4A5568;
+  --text-light: #718096;
   
-  --border-light: rgba(255, 107, 53, 0.14);
-  --border-subtle: #EBE5DF;
+  --border-light: rgba(212, 175, 55, 0.28);
+  --border-subtle: #E2E8F0;
   
-  --shadow-sm: 0 2px 8px rgba(255, 107, 53, 0.05);
-  --shadow-md: 0 8px 24px rgba(255, 107, 53, 0.1);
-  --shadow-lg: 0 16px 40px rgba(255, 107, 53, 0.15);
-  --shadow-3d: 0 20px 40px rgba(255, 107, 53, 0.18), 0 0 20px rgba(255, 209, 102, 0.25);
+  --shadow-sm: 0 2px 8px rgba(15, 28, 63, 0.06);
+  --shadow-md: 0 8px 24px rgba(15, 28, 63, 0.12);
+  --shadow-lg: 0 16px 40px rgba(15, 28, 63, 0.18);
+  --shadow-3d: 0 20px 40px rgba(15, 28, 63, 0.22), 0 0 20px rgba(212, 175, 55, 0.25);
 
   --font-heading: 'Playfair Display', serif;
   --font-body: 'Plus Jakarta Sans', sans-serif;
@@ -107,12 +116,12 @@ input, select, textarea {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--primary-orange-light);
+  background: var(--accent-gold);
   border-radius: var(--radius-full);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--primary-orange);
+  background: var(--primary-navy);
 }
 
 /* Utility Animations */
@@ -137,8 +146,8 @@ input, select, textarea {
 }
 
 @keyframes pulseGlow {
-  0%, 100% { box-shadow: 0 0 15px rgba(255, 107, 53, 0.18); }
-  50% { box-shadow: 0 0 25px rgba(255, 107, 53, 0.35); }
+  0%, 100% { box-shadow: 0 0 15px rgba(212, 175, 55, 0.25); }
+  50% { box-shadow: 0 0 25px rgba(212, 175, 55, 0.45); }
 }
 
 @keyframes celebratePop {
@@ -199,7 +208,7 @@ input, select, textarea {
 
 .btn-3d:hover {
   transform: translateY(-3px) scale(1.03);
-  box-shadow: 0 8px 20px rgba(255, 107, 53, 0.28);
+  box-shadow: 0 8px 20px rgba(15, 28, 63, 0.28);
 }
 
 .btn-3d:active {
@@ -215,7 +224,7 @@ input, select, textarea {
 
 /* Glassmorphism Card */
 .glass-card {
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--border-light);
@@ -223,10 +232,11 @@ input, select, textarea {
   box-shadow: var(--shadow-sm);
 }
 
-/* Luxury Warm Orange & Coral Button System */
+/* Luxury Navy Blue & Royal Gold Button System */
 .btn-primary {
-  background: linear-gradient(135deg, var(--primary-orange) 0%, var(--primary-orange-dark) 100%);
-  color: #ffffff;
+  background: linear-gradient(135deg, var(--primary-navy) 0%, var(--primary-navy-dark) 100%);
+  color: var(--accent-gold-light);
+  border: 1px solid var(--accent-gold);
   padding: 0.85rem 1.8rem;
   border-radius: var(--radius-full);
   font-weight: 700;
@@ -243,19 +253,21 @@ input, select, textarea {
 }
 
 .btn-primary:hover {
-  background: linear-gradient(135deg, var(--primary-orange-light) 0%, var(--primary-orange) 100%);
+  background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-gold-dark) 100%);
+  color: var(--primary-navy-dark);
+  border-color: var(--accent-gold-light);
   transform: translateY(-3px) scale(1.02);
-  box-shadow: 0 10px 25px rgba(255, 107, 53, 0.32);
+  box-shadow: 0 10px 25px rgba(212, 175, 55, 0.35);
 }
 
 .btn-secondary {
-  background: var(--bg-peach);
-  color: var(--primary-orange-dark);
+  background: #EBF2FA;
+  color: var(--primary-navy);
   padding: 0.85rem 1.8rem;
   border-radius: var(--radius-full);
   font-weight: 700;
   font-size: 0.95rem;
-  border: 1px solid var(--border-light);
+  border: 1px solid var(--accent-gold);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -266,14 +278,14 @@ input, select, textarea {
 }
 
 .btn-secondary:hover {
-  background: #ffd0bb;
-  color: var(--primary-orange-dark);
+  background: var(--primary-navy);
+  color: var(--accent-gold-light);
   transform: translateY(-2px) scale(1.02);
 }
 
 .btn-outline {
-  border: 1.5px solid var(--primary-orange);
-  color: var(--primary-orange);
+  border: 1.5px solid var(--accent-gold);
+  color: var(--primary-navy);
   padding: 0.8rem 1.6rem;
   border-radius: var(--radius-full);
   font-weight: 700;
@@ -286,8 +298,8 @@ input, select, textarea {
 }
 
 .btn-outline:hover {
-  background: var(--primary-orange);
-  color: #ffffff;
+  background: var(--primary-navy);
+  color: var(--accent-gold-light);
   transform: translateY(-2px);
 }
 
@@ -304,18 +316,19 @@ input, select, textarea {
 }
 
 .badge-wine {
-  background: linear-gradient(135deg, var(--primary-orange) 0%, var(--primary-orange-dark) 100%);
-  color: #ffffff;
+  background: linear-gradient(135deg, var(--primary-navy) 0%, var(--primary-navy-dark) 100%);
+  color: var(--accent-gold-light);
+  border: 1px solid var(--accent-gold);
 }
 
 .badge-gold {
-  background: linear-gradient(135deg, #FFB703 0%, #FB8500 100%);
+  background: linear-gradient(135deg, #D4AF37 0%, #AA820A 100%);
   color: #ffffff;
 }
 
 .badge-blush {
-  background: var(--bg-peach);
-  color: var(--primary-orange-dark);
+  background: #EBF2FA;
+  color: var(--primary-navy);
   border: 1px solid var(--border-light);
 }
 
@@ -333,7 +346,7 @@ input, select, textarea {
 
 .section-subtitle {
   font-family: var(--font-accent);
-  color: var(--primary-orange-dark);
+  color: var(--accent-gold-dark);
   font-size: 1.35rem;
   font-style: italic;
   margin-bottom: 0.4rem;

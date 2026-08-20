@@ -9,11 +9,12 @@ export default function Footer({
 }) {
   return (
     <footer style={{
-      background: 'var(--text-dark)',
+      background: 'var(--primary-navy-dark)',
       color: '#ffffff',
       paddingTop: '4.5rem',
       paddingBottom: '2.5rem',
-      marginTop: 'auto'
+      marginTop: 'auto',
+      borderTop: '2px solid var(--accent-gold)'
     }}>
       <div className="container-lux">
         
@@ -50,7 +51,7 @@ export default function Footer({
             </div>
 
             <p style={{
-              color: '#A0A0A0',
+              color: '#A0AEC0',
               fontSize: '0.875rem',
               lineHeight: 1.6,
               marginBottom: '1.5rem'
@@ -63,7 +64,7 @@ export default function Footer({
                 href="https://instagram.com/ss_trendy_mart" 
                 target="_blank" 
                 rel="noreferrer"
-                style={{ color: '#ffffff', textDecoration: 'none', opacity: 0.9, fontWeight: 700, fontSize: '0.85rem' }}
+                style={{ color: 'var(--accent-gold-light)', textDecoration: 'none', opacity: 0.95, fontWeight: 700, fontSize: '0.85rem' }}
               >
                 📸 @ss_trendy_mart
               </a>
@@ -84,7 +85,7 @@ export default function Footer({
             <h4 style={{
               fontFamily: 'var(--font-heading)',
               fontSize: '1.15rem',
-              color: 'var(--primary-orange-light)',
+              color: 'var(--accent-gold-light)',
               marginBottom: '1.25rem'
             }}>
               Quick Navigation 🏠
@@ -95,7 +96,7 @@ export default function Footer({
                   onClick={() => onNavigateSection('hero')} 
                   style={{ color: '#ffffff', fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
                 >
-                  <Home size={16} color="var(--primary-orange)" />
+                  <Home size={16} color="var(--accent-gold)" />
                   <span>Homepage Top 🏠</span>
                 </button>
               </li>
@@ -111,7 +112,7 @@ export default function Footer({
             <h4 style={{
               fontFamily: 'var(--font-heading)',
               fontSize: '1.15rem',
-              color: 'var(--primary-orange-light)',
+              color: 'var(--accent-gold-light)',
               marginBottom: '1.25rem'
             }}>
               SS Trendy Mart 🏬
@@ -125,14 +126,14 @@ export default function Footer({
                 <button 
                   onClick={onOpenAdminAuth}
                   style={{
-                    color: 'var(--primary-orange-light)',
+                    color: 'var(--accent-gold-light)',
                     fontWeight: 700,
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '0.35rem'
                   }}
                 >
-                  <ShieldCheck size={15} />
+                  <ShieldCheck size={15} color="var(--accent-gold)" />
                   <span>Admin Portal 👑</span>
                 </button>
               </li>
@@ -144,26 +145,26 @@ export default function Footer({
             <h4 style={{
               fontFamily: 'var(--font-heading)',
               fontSize: '1.15rem',
-              color: 'var(--primary-orange-light)',
+              color: 'var(--accent-gold-light)',
               marginBottom: '1.25rem'
             }}>
               Contact Us 📞
             </h4>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem', fontSize: '0.875rem', color: '#CCCCCC' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                <Phone size={16} color="var(--primary-orange)" />
+                <Phone size={16} color="var(--accent-gold)" />
                 <a href="tel:8825935121" style={{ color: '#CCCCCC', textDecoration: 'none' }}>
                   +91 88259 35121
                 </a>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                <Mail size={16} color="var(--primary-orange)" />
+                <Mail size={16} color="var(--accent-gold)" />
                 <a href="mailto:cnmemories2026@gmail.com" style={{ color: '#CCCCCC', textDecoration: 'none' }}>
                   cnmemories2026@gmail.com
                 </a>
               </div>
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.6rem' }}>
-                <MapPin size={18} color="var(--primary-orange)" style={{ flexShrink: 0, marginTop: '2px' }} />
+                <MapPin size={18} color="var(--accent-gold)" style={{ flexShrink: 0, marginTop: '2px' }} />
                 <span>Chengalpattu, Mahindra City, Tamil Nadu</span>
               </div>
             </div>
@@ -191,13 +192,13 @@ export default function Footer({
             <span>Verified Google Pay / UPI Payments 💳</span>
             <button 
               onClick={() => onNavigateSection('hero')}
-              style={{ color: 'var(--primary-orange-light)', fontWeight: 700 }}
+              style={{ color: 'var(--accent-gold-light)', fontWeight: 700 }}
             >
               Back to Top ⬆️
             </button>
             <button 
               onClick={onOpenAdminAuth}
-              style={{ color: 'var(--primary-orange-light)', fontWeight: 700 }}
+              style={{ color: 'var(--accent-gold-light)', fontWeight: 700 }}
             >
               Executive Admin 👑
             </button>

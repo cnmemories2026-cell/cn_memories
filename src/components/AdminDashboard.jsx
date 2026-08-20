@@ -361,7 +361,7 @@ export default function AdminDashboard({
         className="admin-sidebar"
         style={{
           width: '260px',
-          background: 'linear-gradient(180deg, #1E1F2B 0%, #2B2D42 100%)',
+          background: 'linear-gradient(180deg, #0A132C 0%, #0F1C3F 100%)',
           color: '#ffffff',
           display: 'flex',
           flexDirection: 'column',

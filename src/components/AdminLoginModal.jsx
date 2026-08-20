@@ -79,7 +79,7 @@ export default function AdminLoginModal({
     <div style={{
       position: 'fixed',
       inset: 0,
-      background: 'linear-gradient(135deg, #1E1F2B 0%, #2B2D42 100%)',
+      background: 'linear-gradient(135deg, #0A132C 0%, #0F1C3F 100%)',
       zIndex: 999,
       display: 'flex',
       alignItems: 'center',
@@ -107,7 +107,7 @@ export default function AdminLoginModal({
           <div style={{ fontSize: '3.2rem', lineHeight: 1, marginBottom: '0.4rem' }}>
             👑
           </div>
-          <h2 style={{ fontSize: '1.85rem', color: 'var(--primary-orange)', fontWeight: 800, marginBottom: '0.2rem' }}>
+          <h2 style={{ fontSize: '1.85rem', color: 'var(--primary-navy)', fontWeight: 800, marginBottom: '0.2rem' }}>
             Executive Admin
           </h2>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
@@ -146,7 +146,7 @@ export default function AdminLoginModal({
               <input 
                 type="tel"
                 required
-                placeholder="Enter Admin Phone Number (9342044060)"
+                placeholder="Enter Phone Number"
                 value={phone}
                 onChange={(e) => { setPhone(e.target.value); setErrorMsg(''); }}
                 style={{

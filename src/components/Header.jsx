@@ -33,10 +33,11 @@ export default function Header({
 
   return (
     <>
-      {/* Warm Orange & Coral Announcement Bar */}
+      {/* Luxury Royal Navy & Gold Announcement Bar */}
       <div style={{
-        background: 'linear-gradient(90deg, #FF6B35 0%, #F95738 50%, #FF6B35 100%)',
-        color: '#ffffff',
+        background: 'linear-gradient(90deg, #0F1C3F 0%, #1B2A52 50%, #0F1C3F 100%)',
+        color: '#F4D068',
+        borderBottom: '1px solid rgba(212, 175, 55, 0.4)',
         textAlign: 'center',
         padding: '0.45rem 0.75rem',
         fontSize: '0.825rem',
@@ -45,7 +46,7 @@ export default function Header({
         whiteSpace: 'nowrap',
         overflow: 'hidden',
         textOverflow: 'ellipsis',
-        boxShadow: '0 2px 10px rgba(255, 107, 53, 0.2)'
+        boxShadow: '0 2px 10px rgba(15, 28, 63, 0.25)'
       }}>
         🛍️ SS Trendy Mart | Flat ₹70 Shipping Across India | Pay via Google Pay / UPI ✨
       </div>
@@ -56,9 +57,9 @@ export default function Header({
         top: 0,
         zIndex: 100,
         transition: 'all 0.3s ease',
-        background: scrolled ? 'rgba(255, 255, 255, 0.98)' : 'rgba(250, 246, 240, 0.94)',
+        background: scrolled ? 'rgba(255, 255, 255, 0.98)' : 'rgba(250, 248, 245, 0.94)',
         backdropFilter: 'blur(14px)',
-        boxShadow: scrolled ? '0 8px 30px rgba(255, 107, 53, 0.12)' : 'none',
+        boxShadow: scrolled ? '0 8px 30px rgba(15, 28, 63, 0.12)' : 'none',
         borderBottom: scrolled ? '1px solid var(--border-light)' : '1px solid transparent'
       }}>
         <div className="container-lux header-container" style={{
@@ -90,7 +91,7 @@ export default function Header({
                 fontFamily: 'var(--font-heading)',
                 fontSize: '1.4rem',
                 fontWeight: '800',
-                color: 'var(--primary-orange)',
+                color: 'var(--primary-navy)',
                 letterSpacing: '-0.02em',
                 lineHeight: 1,
                 display: 'block'
@@ -103,10 +104,11 @@ export default function Header({
                 fontSize: '0.725rem',
                 letterSpacing: '0.1em',
                 textTransform: 'uppercase',
-                color: 'var(--text-muted)',
-                marginTop: '2px'
+                color: 'var(--accent-gold-dark)',
+                marginTop: '2px',
+                fontWeight: 700
               }}>
-                Gifts & Trendy Collections 🛍️
+                Luxury Gifts & Collections 👑
               </span>
             </div>
           </div>
@@ -131,7 +133,7 @@ export default function Header({
             </button>
             <button 
               onClick={() => handleNavClick('shop')}
-              style={{ fontWeight: 700, color: 'var(--primary-orange)', fontSize: '0.95rem' }}
+              style={{ fontWeight: 700, color: 'var(--accent-gold-dark)', fontSize: '0.95rem' }}
             >
               🎨 Custom Gifts ✨
             </button>
@@ -139,26 +141,26 @@ export default function Header({
               onClick={onOpenMyOrders}
               style={{
                 fontWeight: 700,
-                color: 'var(--primary-orange-dark)',
+                color: 'var(--primary-navy)',
                 fontSize: '0.9rem',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '0.35rem'
               }}
             >
-              <PackageCheck size={17} />
+              <PackageCheck size={17} color="var(--accent-gold)" />
               <span>📦 My Orders</span>
             </button>
             <button 
               onClick={onOpenTracking}
               style={{
                 fontWeight: 700,
-                color: 'var(--primary-orange-dark)',
+                color: 'var(--primary-navy)',
                 fontSize: '0.875rem',
-                background: 'var(--bg-peach)',
+                background: '#EBF2FA',
                 padding: '0.4rem 0.95rem',
                 borderRadius: 'var(--radius-full)',
-                border: '1px solid var(--border-light)'
+                border: '1px solid var(--accent-gold)'
               }}
             >
               Track Order 🚚
@@ -180,8 +182,9 @@ export default function Header({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                background: 'rgba(255, 107, 53, 0.08)',
-                color: 'var(--primary-orange)'
+                background: 'rgba(15, 28, 63, 0.08)',
+                color: 'var(--primary-navy)',
+                border: '1px solid var(--border-light)'
               }}
             >
               <Search size={19} />
@@ -199,9 +202,10 @@ export default function Header({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                background: 'rgba(255, 107, 53, 0.08)',
-                color: 'var(--primary-orange)',
-                position: 'relative'
+                background: 'rgba(15, 28, 63, 0.08)',
+                color: 'var(--primary-navy)',
+                position: 'relative',
+                border: '1px solid var(--border-light)'
               }}
             >
               <Heart size={19} />
@@ -211,7 +215,7 @@ export default function Header({
                   top: '-2px',
                   right: '-2px',
                   background: 'var(--accent-gold)',
-                  color: '#ffffff',
+                  color: 'var(--primary-navy-dark)',
                   fontSize: '0.65rem',
                   fontWeight: '800',
                   width: '18px',
@@ -234,8 +238,8 @@ export default function Header({
                 title="My Account"
                 className="btn-3d"
                 style={{
-                  background: 'var(--bg-peach)',
-                  color: 'var(--primary-orange-dark)',
+                  background: '#EBF2FA',
+                  color: 'var(--primary-navy)',
                   padding: '0.4rem 0.75rem',
                   borderRadius: 'var(--radius-full)',
                   display: 'flex',
@@ -243,15 +247,15 @@ export default function Header({
                   gap: '0.35rem',
                   fontSize: '0.825rem',
                   fontWeight: 700,
-                  border: '1px solid var(--border-light)'
+                  border: '1px solid var(--accent-gold)'
                 }}
               >
                 <div style={{
                   width: '24px',
                   height: '24px',
                   borderRadius: '50%',
-                  background: 'var(--primary-orange)',
-                  color: '#ffffff',
+                  background: 'var(--primary-navy)',
+                  color: 'var(--accent-gold-light)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -274,8 +278,9 @@ export default function Header({
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  background: 'rgba(255, 107, 53, 0.08)',
-                  color: 'var(--primary-orange)'
+                  background: 'rgba(15, 28, 63, 0.08)',
+                  color: 'var(--primary-navy)',
+                  border: '1px solid var(--border-light)'
                 }}
               >
                 <User size={19} />
@@ -289,8 +294,9 @@ export default function Header({
               title="Shopping Cart Bag"
               className="btn-3d"
               style={{
-                background: 'linear-gradient(135deg, var(--primary-orange) 0%, var(--primary-orange-dark) 100%)',
-                color: '#ffffff',
+                background: 'linear-gradient(135deg, var(--primary-navy) 0%, var(--primary-navy-dark) 100%)',
+                color: 'var(--accent-gold-light)',
+                border: '1px solid var(--accent-gold)',
                 padding: '0.5rem 0.95rem',
                 borderRadius: 'var(--radius-full)',
                 display: 'flex',
@@ -298,15 +304,15 @@ export default function Header({
                 gap: '0.4rem',
                 fontSize: '0.875rem',
                 fontWeight: '700',
-                boxShadow: '0 4px 12px rgba(255, 107, 53, 0.25)'
+                boxShadow: '0 4px 12px rgba(15, 28, 63, 0.25)'
               }}
             >
               <ShoppingBag size={19} />
               <span className="cart-text">Cart</span>
               {cartCount > 0 && (
                 <span className="badge-pulse" style={{
-                  background: '#ffffff',
-                  color: 'var(--primary-orange)',
+                  background: 'var(--accent-gold)',
+                  color: 'var(--primary-navy-dark)',
                   fontSize: '0.725rem',
                   fontWeight: '800',
                   padding: '0.1rem 0.45rem',
@@ -327,7 +333,7 @@ export default function Header({
                 display: 'none',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: 'var(--primary-orange)'
+                color: 'var(--primary-navy)'
               }}
             >
               {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
@@ -361,13 +367,13 @@ export default function Header({
             </button>
             <button 
               onClick={() => handleNavClick('shop')} 
-              style={{ textAlign: 'left', fontWeight: '700', fontSize: '1.05rem', color: 'var(--primary-orange)' }}
+              style={{ textAlign: 'left', fontWeight: '700', fontSize: '1.05rem', color: 'var(--accent-gold-dark)' }}
             >
               🎨 Custom Gifts ✨
             </button>
             <button 
               onClick={() => { setMobileMenuOpen(false); onOpenMyOrders(); }} 
-              style={{ textAlign: 'left', fontWeight: '700', fontSize: '1.05rem', color: 'var(--primary-orange-dark)' }}
+              style={{ textAlign: 'left', fontWeight: '700', fontSize: '1.05rem', color: 'var(--primary-navy)' }}
             >
               📦 My Orders 🛍️
             </button>
@@ -375,14 +381,14 @@ export default function Header({
             {currentCustomer ? (
               <button 
                 onClick={() => { setMobileMenuOpen(false); onOpenCustomerAccount(); }} 
-                style={{ textAlign: 'left', fontWeight: '700', fontSize: '1.05rem', color: 'var(--primary-orange-dark)' }}
+                style={{ textAlign: 'left', fontWeight: '700', fontSize: '1.05rem', color: 'var(--primary-navy)' }}
               >
                 👤 My Account ({currentCustomer.fullName})
               </button>
             ) : (
               <button 
                 onClick={() => { setMobileMenuOpen(false); onOpenCustomerAuth(); }} 
-                style={{ textAlign: 'left', fontWeight: '700', fontSize: '1.05rem', color: 'var(--primary-orange-dark)' }}
+                style={{ textAlign: 'left', fontWeight: '700', fontSize: '1.05rem', color: 'var(--primary-navy)' }}
               >
                 🔐 Login / Register
               </button>
@@ -394,10 +400,11 @@ export default function Header({
                 textAlign: 'center',
                 fontWeight: '700',
                 fontSize: '0.95rem',
-                background: 'var(--bg-peach)',
-                color: 'var(--primary-orange-dark)',
+                background: '#EBF2FA',
+                color: 'var(--primary-navy)',
                 padding: '0.75rem',
-                borderRadius: 'var(--radius-md)'
+                borderRadius: 'var(--radius-md)',
+                border: '1px solid var(--accent-gold)'
               }}
             >
               Track Your Order 🚚
