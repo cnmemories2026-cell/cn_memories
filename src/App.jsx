@@ -7,7 +7,6 @@ import SpecialOffer from './components/SpecialOffer';
 import BestSellers from './components/BestSellers';
 import PersonalizedGifts from './components/PersonalizedGifts';
 import CustomerReviews from './components/CustomerReviews';
-import SocialGallery from './components/SocialGallery';
 import Footer from './components/Footer';
 
 // Modals & Overlays
@@ -563,8 +562,6 @@ export default function App() {
           }}
           products={products}
         />
-
-        <SocialGallery />
       </main>
 
       <Footer
