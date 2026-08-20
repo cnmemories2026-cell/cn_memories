@@ -48,7 +48,7 @@ export default function Header({
         textOverflow: 'ellipsis',
         boxShadow: '0 2px 10px rgba(15, 28, 63, 0.25)'
       }}>
-        🛍️ SS Trendy Mart | Flat ₹70 Shipping Across India | Pay via Google Pay / UPI ✨
+        SS Trendy Mart | Flat ₹70 Shipping Across India | Pay via Google Pay / UPI
       </div>
 
       {/* Main Sticky Header */}
@@ -108,7 +108,7 @@ export default function Header({
                 marginTop: '2px',
                 fontWeight: 700
               }}>
-                Luxury Gifts & Collections 👑
+                Luxury Gifts & Collections
               </span>
             </div>
           </div>
@@ -123,19 +123,19 @@ export default function Header({
               onClick={() => handleNavClick('hero')}
               style={{ fontWeight: 700, color: 'var(--text-dark)', fontSize: '0.95rem' }}
             >
-              🏠 Home
+              Home
             </button>
             <button 
               onClick={() => handleNavClick('shop')}
               style={{ fontWeight: 700, color: 'var(--text-dark)', fontSize: '0.95rem' }}
             >
-              🛍️ Shop All
+              Shop All
             </button>
             <button 
               onClick={() => handleNavClick('shop')}
               style={{ fontWeight: 700, color: 'var(--accent-gold-dark)', fontSize: '0.95rem' }}
             >
-              🎨 Custom Gifts ✨
+              Custom Gifts
             </button>
             <button 
               onClick={onOpenMyOrders}
@@ -149,7 +149,7 @@ export default function Header({
               }}
             >
               <PackageCheck size={17} color="var(--accent-gold)" />
-              <span>📦 My Orders</span>
+              <span>My Orders</span>
             </button>
             <button 
               onClick={onOpenTracking}
@@ -163,7 +163,7 @@ export default function Header({
                 border: '1px solid var(--accent-gold)'
               }}
             >
-              Track Order 🚚
+              Track Order
             </button>
           </nav>
 
@@ -357,25 +357,25 @@ export default function Header({
               onClick={() => handleNavClick('hero')} 
               style={{ textAlign: 'left', fontWeight: '700', fontSize: '1.05rem' }}
             >
-              🏠 Home
+              Home
             </button>
             <button 
               onClick={() => handleNavClick('shop')} 
               style={{ textAlign: 'left', fontWeight: '700', fontSize: '1.05rem' }}
             >
-              🛍️ Shop All Gifts
+              Shop All
             </button>
             <button 
               onClick={() => handleNavClick('shop')} 
               style={{ textAlign: 'left', fontWeight: '700', fontSize: '1.05rem', color: 'var(--accent-gold-dark)' }}
             >
-              🎨 Custom Gifts ✨
+              Custom Gifts
             </button>
             <button 
               onClick={() => { setMobileMenuOpen(false); onOpenMyOrders(); }} 
               style={{ textAlign: 'left', fontWeight: '700', fontSize: '1.05rem', color: 'var(--primary-navy)' }}
             >
-              📦 My Orders 🛍️
+              My Orders
             </button>
             
             {currentCustomer ? (
@@ -383,14 +383,14 @@ export default function Header({
                 onClick={() => { setMobileMenuOpen(false); onOpenCustomerAccount(); }} 
                 style={{ textAlign: 'left', fontWeight: '700', fontSize: '1.05rem', color: 'var(--primary-navy)' }}
               >
-                👤 My Account ({currentCustomer.fullName})
+                My Account ({currentCustomer.fullName})
               </button>
             ) : (
               <button 
                 onClick={() => { setMobileMenuOpen(false); onOpenCustomerAuth(); }} 
                 style={{ textAlign: 'left', fontWeight: '700', fontSize: '1.05rem', color: 'var(--primary-navy)' }}
               >
-                🔐 Login / Register
+                Login / Register
               </button>
             )}
 
@@ -407,7 +407,7 @@ export default function Header({
                 border: '1px solid var(--accent-gold)'
               }}
             >
-              Track Your Order 🚚
+              Track Order
             </button>
           </div>
         )}
