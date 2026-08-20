@@ -176,7 +176,7 @@ export default function Footer({
           borderTop: '1px solid rgba(255, 255, 255, 0.1)',
           paddingTop: '1.75rem',
           display: 'flex',
-          justify.content: 'space-between',
+          justifyContent: 'space-between',
           alignItems: 'center',
           flexWrap: 'wrap',
           gap: '1rem',
