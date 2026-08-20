@@ -53,13 +53,15 @@ export default function QuickViewModal({
           alignItems: 'center'
         }} className="quick-view-grid">
           
+          {/* Image Box with 100% Uncropped Contain Rendering */}
           <div style={{
             width: '100%',
             paddingTop: '100%',
             position: 'relative',
             borderRadius: 'var(--radius-md)',
             overflow: 'hidden',
-            background: 'var(--bg-beige)'
+            background: 'linear-gradient(180deg, #FAF7F2 0%, #F3EDE6 100%)',
+            border: '1px solid var(--border-subtle)'
           }}>
             <img 
               src={product.images[0]} 
@@ -69,7 +71,10 @@ export default function QuickViewModal({
                 inset: 0,
                 width: '100%',
                 height: '100%',
-                objectFit: 'cover'
+                objectFit: 'contain',
+                objectPosition: 'center',
+                padding: '0.75rem',
+                boxSizing: 'border-box'
               }}
             />
           </div>
@@ -85,8 +90,8 @@ export default function QuickViewModal({
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', color: '#D4AF37', fontWeight: 700, fontSize: '0.85rem', marginBottom: '0.8rem' }}>
               <Star size={15} fill="#D4AF37" />
-              <span>{product.rating.toFixed(1)}</span>
-              <span style={{ color: 'var(--text-light)', fontWeight: 400 }}>({product.reviewCount} reviews)</span>
+              <span>{product.rating ? product.rating.toFixed(1) : '5.0'}</span>
+              <span style={{ color: 'var(--text-light)', fontWeight: 400 }}>({product.reviewCount || 12} reviews)</span>
             </div>
 
             <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--primary-wine)', marginBottom: '0.8rem' }}>

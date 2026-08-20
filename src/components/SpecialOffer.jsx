@@ -12,7 +12,7 @@ export default function SpecialOffer({ onShopNow }) {
           position: 'relative',
           borderRadius: 'var(--radius-lg)',
           overflow: 'hidden',
-          background: 'linear-gradient(135deg, #6B1D2F 0%, #3B0D18 100%)',
+          background: 'linear-gradient(135deg, #FF6B35 0%, #E85D04 100%)',
           color: '#ffffff',
           padding: '4rem 3rem',
           boxShadow: 'var(--shadow-lg)',
@@ -30,7 +30,7 @@ export default function SpecialOffer({ onShopNow }) {
             width: '500px',
             height: '500px',
             borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(232, 165, 152, 0.15) 0%, transparent 70%)',
+            background: 'radial-gradient(circle, rgba(255, 209, 102, 0.25) 0%, transparent 70%)',
             pointerEvents: 'none'
           }} />
 
@@ -40,7 +40,7 @@ export default function SpecialOffer({ onShopNow }) {
               display: 'inline-flex',
               alignItems: 'center',
               gap: '0.4rem',
-              background: 'rgba(255, 255, 255, 0.15)',
+              background: 'rgba(255, 255, 255, 0.2)',
               padding: '0.35rem 0.9rem',
               borderRadius: 'var(--radius-full)',
               fontSize: '0.825rem',
@@ -63,7 +63,7 @@ export default function SpecialOffer({ onShopNow }) {
             </h2>
 
             <p style={{
-              color: '#F7EBE8',
+              color: '#FFE5D9',
               fontSize: '1.1rem',
               marginBottom: '2rem',
               lineHeight: 1.6
@@ -73,9 +73,10 @@ export default function SpecialOffer({ onShopNow }) {
 
             <button 
               onClick={onShopNow}
+              className="btn-3d"
               style={{
                 background: '#ffffff',
-                color: 'var(--primary-wine)',
+                color: 'var(--primary-orange-dark)',
                 padding: '0.95rem 2.25rem',
                 borderRadius: 'var(--radius-full)',
                 fontWeight: 800,
@@ -83,10 +84,10 @@ export default function SpecialOffer({ onShopNow }) {
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '0.6rem',
-                boxShadow: '0 8px 20px rgba(0,0,0,0.2)'
+                boxShadow: '0 8px 20px rgba(0,0,0,0.15)'
               }}
             >
-              <span>Explore Special Offers</span>
+              <span>Explore Special Offers 🎁</span>
               <ArrowRight size={18} />
             </button>
           </div>
@@ -98,9 +99,9 @@ export default function SpecialOffer({ onShopNow }) {
             width: '260px',
             height: '260px',
             borderRadius: '50%',
-            border: '4px solid rgba(255, 255, 255, 0.3)',
+            border: '4px solid rgba(255, 255, 255, 0.4)',
             overflow: 'hidden',
-            boxShadow: '0 12px 30px rgba(0,0,0,0.3)',
+            boxShadow: '0 12px 30px rgba(0,0,0,0.2)',
             flexShrink: 0
           }}>
             <img 

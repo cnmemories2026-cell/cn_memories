@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Search, Heart, ShoppingBag, Menu, X, PackageCheck, User } from 'lucide-react';
+import { Search, Heart, ShoppingBag, Menu, X, PackageCheck, User, Sparkles } from 'lucide-react';
 import logoImg from '../../logo.png';
 
 export default function Header({
@@ -33,20 +33,21 @@ export default function Header({
 
   return (
     <>
-      {/* Announcement Bar */}
+      {/* Warm Orange & Coral Announcement Bar */}
       <div style={{
-        background: 'var(--primary-wine)',
+        background: 'linear-gradient(90deg, #FF6B35 0%, #F95738 50%, #FF6B35 100%)',
         color: '#ffffff',
         textAlign: 'center',
-        padding: '0.4rem 0.75rem',
-        fontSize: '0.8rem',
-        fontWeight: '600',
+        padding: '0.45rem 0.75rem',
+        fontSize: '0.825rem',
+        fontWeight: '700',
         letterSpacing: '0.03em',
         whiteSpace: 'nowrap',
         overflow: 'hidden',
-        textOverflow: 'ellipsis'
+        textOverflow: 'ellipsis',
+        boxShadow: '0 2px 10px rgba(255, 107, 53, 0.2)'
       }}>
-        ✨ CN Memories | Flat ₹70 Shipping Across India | Pay via Google Pay / UPI ✨
+        🛍️ SS Trendy Mart | Flat ₹70 Shipping Across India | Pay via Google Pay / UPI ✨
       </div>
 
       {/* Main Sticky Header */}
@@ -55,9 +56,9 @@ export default function Header({
         top: 0,
         zIndex: 100,
         transition: 'all 0.3s ease',
-        background: scrolled ? 'rgba(255, 255, 255, 0.98)' : 'rgba(250, 247, 242, 0.92)',
-        backdropFilter: 'blur(12px)',
-        boxShadow: scrolled ? '0 4px 20px rgba(107, 29, 47, 0.08)' : 'none',
+        background: scrolled ? 'rgba(255, 255, 255, 0.98)' : 'rgba(250, 246, 240, 0.94)',
+        backdropFilter: 'blur(14px)',
+        boxShadow: scrolled ? '0 8px 30px rgba(255, 107, 53, 0.12)' : 'none',
         borderBottom: scrolled ? '1px solid var(--border-light)' : '1px solid transparent'
       }}>
         <div className="container-lux header-container" style={{
@@ -70,40 +71,42 @@ export default function Header({
           {/* Brand Logo Image & Name */}
           <div 
             onClick={() => handleNavClick('hero')}
-            style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', flexShrink: 0 }}
+            style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', cursor: 'pointer', flexShrink: 0 }}
           >
             <img 
               src={logoImg} 
-              alt="CN Memories Logo" 
+              alt="SS Trendy Mart Logo" 
               className="header-logo-img"
               style={{
-                height: '42px',
+                height: '44px',
                 width: 'auto',
-                maxHeight: '42px',
-                objectFit: 'contain'
+                maxHeight: '44px',
+                objectFit: 'contain',
+                transition: 'transform 0.3s ease'
               }} 
             />
             <div>
               <span className="brand-title" style={{
                 fontFamily: 'var(--font-heading)',
-                fontSize: '1.35rem',
+                fontSize: '1.4rem',
                 fontWeight: '800',
-                color: 'var(--primary-wine)',
+                color: 'var(--primary-orange)',
                 letterSpacing: '-0.02em',
                 lineHeight: 1,
                 display: 'block'
               }}>
-                CN Memories
+                SS Trendy Mart
               </span>
               <span className="brand-subtitle" style={{
                 display: 'block',
                 fontFamily: 'var(--font-accent)',
-                fontSize: '0.7rem',
-                letterSpacing: '0.12em',
+                fontSize: '0.725rem',
+                letterSpacing: '0.1em',
                 textTransform: 'uppercase',
-                color: 'var(--text-muted)'
+                color: 'var(--text-muted)',
+                marginTop: '2px'
               }}>
-                Gifts & Keepsakes Studio
+                Gifts & Trendy Collections 🛍️
               </span>
             </div>
           </div>
@@ -116,27 +119,27 @@ export default function Header({
           }} className="desktop-nav">
             <button 
               onClick={() => handleNavClick('hero')}
-              style={{ fontWeight: 600, color: 'var(--text-dark)', fontSize: '0.95rem' }}
+              style={{ fontWeight: 700, color: 'var(--text-dark)', fontSize: '0.95rem' }}
             >
-              Home
+              🏠 Home
             </button>
             <button 
               onClick={() => handleNavClick('shop')}
-              style={{ fontWeight: 600, color: 'var(--text-dark)', fontSize: '0.95rem' }}
+              style={{ fontWeight: 700, color: 'var(--text-dark)', fontSize: '0.95rem' }}
             >
-              Shop All
+              🛍️ Shop All
             </button>
             <button 
               onClick={() => handleNavClick('shop')}
-              style={{ fontWeight: 600, color: 'var(--primary-wine)', fontSize: '0.95rem' }}
+              style={{ fontWeight: 700, color: 'var(--primary-orange)', fontSize: '0.95rem' }}
             >
-              Custom Gifts ✨
+              🎨 Custom Gifts ✨
             </button>
             <button 
               onClick={onOpenMyOrders}
               style={{
                 fontWeight: 700,
-                color: 'var(--primary-wine)',
+                color: 'var(--primary-orange-dark)',
                 fontSize: '0.9rem',
                 display: 'flex',
                 alignItems: 'center',
@@ -144,65 +147,66 @@ export default function Header({
               }}
             >
               <PackageCheck size={17} />
-              <span>My Orders</span>
+              <span>📦 My Orders</span>
             </button>
             <button 
               onClick={onOpenTracking}
               style={{
-                fontWeight: 600,
-                color: 'var(--text-dark)',
+                fontWeight: 700,
+                color: 'var(--primary-orange-dark)',
                 fontSize: '0.875rem',
-                background: 'var(--bg-blush)',
-                padding: '0.35rem 0.85rem',
-                borderRadius: 'var(--radius-full)'
+                background: 'var(--bg-peach)',
+                padding: '0.4rem 0.95rem',
+                borderRadius: 'var(--radius-full)',
+                border: '1px solid var(--border-light)'
               }}
             >
-              Track Order 📦
+              Track Order 🚚
             </button>
           </nav>
 
           {/* Action Icons Bar */}
-          <div className="header-actions" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0 }}>
+          <div className="header-actions" style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexShrink: 0 }}>
             
             {/* Search Button */}
             <button 
               onClick={onOpenSearch}
               title="Search Gifts"
-              className="action-icon-btn"
+              className="action-icon-btn btn-3d"
               style={{
-                width: '38px',
-                height: '38px',
+                width: '40px',
+                height: '40px',
                 borderRadius: '50%',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                background: 'rgba(107, 29, 47, 0.05)',
-                color: 'var(--primary-wine)'
+                background: 'rgba(255, 107, 53, 0.08)',
+                color: 'var(--primary-orange)'
               }}
             >
-              <Search size={18} />
+              <Search size={19} />
             </button>
 
             {/* Wishlist Button */}
             <button 
               onClick={onOpenWishlist}
               title="Wishlist"
-              className="action-icon-btn"
+              className="action-icon-btn btn-3d"
               style={{
-                width: '38px',
-                height: '38px',
+                width: '40px',
+                height: '40px',
                 borderRadius: '50%',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                background: 'rgba(107, 29, 47, 0.05)',
-                color: 'var(--primary-wine)',
+                background: 'rgba(255, 107, 53, 0.08)',
+                color: 'var(--primary-orange)',
                 position: 'relative'
               }}
             >
-              <Heart size={18} />
+              <Heart size={19} />
               {wishlistCount > 0 && (
-                <span style={{
+                <span className="badge-pulse" style={{
                   position: 'absolute',
                   top: '-2px',
                   right: '-2px',
@@ -210,12 +214,13 @@ export default function Header({
                   color: '#ffffff',
                   fontSize: '0.65rem',
                   fontWeight: '800',
-                  width: '16px',
-                  height: '16px',
+                  width: '18px',
+                  height: '18px',
                   borderRadius: '50%',
                   display: 'flex',
                   alignItems: 'center',
-                  justifyContent: 'center'
+                  justifyContent: 'center',
+                  boxShadow: '0 2px 6px rgba(0,0,0,0.15)'
                 }}>
                   {wishlistCount}
                 </span>
@@ -227,29 +232,30 @@ export default function Header({
               <button 
                 onClick={onOpenCustomerAccount}
                 title="My Account"
+                className="btn-3d"
                 style={{
-                  background: 'var(--bg-blush)',
-                  color: 'var(--primary-wine)',
-                  padding: '0.35rem 0.65rem',
+                  background: 'var(--bg-peach)',
+                  color: 'var(--primary-orange-dark)',
+                  padding: '0.4rem 0.75rem',
                   borderRadius: 'var(--radius-full)',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '0.35rem',
-                  fontSize: '0.8rem',
+                  fontSize: '0.825rem',
                   fontWeight: 700,
                   border: '1px solid var(--border-light)'
                 }}
               >
                 <div style={{
-                  width: '22px',
-                  height: '22px',
+                  width: '24px',
+                  height: '24px',
                   borderRadius: '50%',
-                  background: 'var(--primary-wine)',
+                  background: 'var(--primary-orange)',
                   color: '#ffffff',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  fontSize: '0.7rem',
+                  fontSize: '0.75rem',
                   fontWeight: 800
                 }}>
                   {currentCustomer.fullName ? currentCustomer.fullName.charAt(0).toUpperCase() : 'U'}
@@ -260,48 +266,50 @@ export default function Header({
               <button 
                 onClick={onOpenCustomerAuth}
                 title="Customer Login / Register"
-                className="action-icon-btn"
+                className="action-icon-btn btn-3d"
                 style={{
-                  width: '38px',
-                  height: '38px',
+                  width: '40px',
+                  height: '40px',
                   borderRadius: '50%',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  background: 'rgba(107, 29, 47, 0.05)',
-                  color: 'var(--primary-wine)'
+                  background: 'rgba(255, 107, 53, 0.08)',
+                  color: 'var(--primary-orange)'
                 }}
               >
-                <User size={18} />
+                <User size={19} />
               </button>
             )}
 
             {/* Cart Bag Button */}
             <button 
+              id="header-cart-btn"
               onClick={onOpenCart}
-              title="Cart Bag"
+              title="Shopping Cart Bag"
+              className="btn-3d"
               style={{
-                background: 'var(--primary-wine)',
+                background: 'linear-gradient(135deg, var(--primary-orange) 0%, var(--primary-orange-dark) 100%)',
                 color: '#ffffff',
-                padding: '0.45rem 0.85rem',
+                padding: '0.5rem 0.95rem',
                 borderRadius: 'var(--radius-full)',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '0.35rem',
-                fontSize: '0.85rem',
-                fontWeight: '600',
-                boxShadow: 'var(--shadow-sm)'
+                gap: '0.4rem',
+                fontSize: '0.875rem',
+                fontWeight: '700',
+                boxShadow: '0 4px 12px rgba(255, 107, 53, 0.25)'
               }}
             >
-              <ShoppingBag size={18} />
-              <span className="cart-text">Bag</span>
+              <ShoppingBag size={19} />
+              <span className="cart-text">Cart</span>
               {cartCount > 0 && (
-                <span style={{
+                <span className="badge-pulse" style={{
                   background: '#ffffff',
-                  color: 'var(--primary-wine)',
-                  fontSize: '0.7rem',
+                  color: 'var(--primary-orange)',
+                  fontSize: '0.725rem',
                   fontWeight: '800',
-                  padding: '0.05rem 0.4rem',
+                  padding: '0.1rem 0.45rem',
                   borderRadius: 'var(--radius-full)'
                 }}>
                   {cartCount}
@@ -319,7 +327,7 @@ export default function Header({
                 display: 'none',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: 'var(--primary-wine)'
+                color: 'var(--primary-orange)'
               }}
             >
               {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
@@ -341,42 +349,42 @@ export default function Header({
           }}>
             <button 
               onClick={() => handleNavClick('hero')} 
-              style={{ textAlign: 'left', fontWeight: '600', fontSize: '1.05rem' }}
+              style={{ textAlign: 'left', fontWeight: '700', fontSize: '1.05rem' }}
             >
-              Home
+              🏠 Home
             </button>
             <button 
               onClick={() => handleNavClick('shop')} 
-              style={{ textAlign: 'left', fontWeight: '600', fontSize: '1.05rem' }}
+              style={{ textAlign: 'left', fontWeight: '700', fontSize: '1.05rem' }}
             >
-              Shop All Gifts
+              🛍️ Shop All Gifts
             </button>
             <button 
               onClick={() => handleNavClick('shop')} 
-              style={{ textAlign: 'left', fontWeight: '600', fontSize: '1.05rem', color: 'var(--primary-wine)' }}
+              style={{ textAlign: 'left', fontWeight: '700', fontSize: '1.05rem', color: 'var(--primary-orange)' }}
             >
-              Custom Gifts ✨
+              🎨 Custom Gifts ✨
             </button>
             <button 
               onClick={() => { setMobileMenuOpen(false); onOpenMyOrders(); }} 
-              style={{ textAlign: 'left', fontWeight: '700', fontSize: '1.05rem', color: 'var(--primary-wine)' }}
+              style={{ textAlign: 'left', fontWeight: '700', fontSize: '1.05rem', color: 'var(--primary-orange-dark)' }}
             >
-              My Orders 🛍️
+              📦 My Orders 🛍️
             </button>
             
             {currentCustomer ? (
               <button 
                 onClick={() => { setMobileMenuOpen(false); onOpenCustomerAccount(); }} 
-                style={{ textAlign: 'left', fontWeight: '700', fontSize: '1.05rem', color: 'var(--primary-wine)' }}
+                style={{ textAlign: 'left', fontWeight: '700', fontSize: '1.05rem', color: 'var(--primary-orange-dark)' }}
               >
-                My Account ({currentCustomer.fullName})
+                👤 My Account ({currentCustomer.fullName})
               </button>
             ) : (
               <button 
                 onClick={() => { setMobileMenuOpen(false); onOpenCustomerAuth(); }} 
-                style={{ textAlign: 'left', fontWeight: '700', fontSize: '1.05rem', color: 'var(--primary-wine)' }}
+                style={{ textAlign: 'left', fontWeight: '700', fontSize: '1.05rem', color: 'var(--primary-orange-dark)' }}
               >
-                Login / Register
+                🔐 Login / Register
               </button>
             )}
 
@@ -386,13 +394,13 @@ export default function Header({
                 textAlign: 'center',
                 fontWeight: '700',
                 fontSize: '0.95rem',
-                background: 'var(--bg-blush)',
-                color: 'var(--primary-wine)',
+                background: 'var(--bg-peach)',
+                color: 'var(--primary-orange-dark)',
                 padding: '0.75rem',
                 borderRadius: 'var(--radius-md)'
               }}
             >
-              Track Your Order 📦
+              Track Your Order 🚚
             </button>
           </div>
         )}
@@ -413,18 +421,18 @@ export default function Header({
             display: none !important;
           }
           .header-logo-img {
-            height: 36px !important;
-            max-height: 36px !important;
+            height: 38px !important;
+            max-height: 38px !important;
           }
           .brand-title {
-            font-size: 1.15rem !important;
+            font-size: 1.2rem !important;
           }
           .header-container {
             height: 60px !important;
           }
           .action-icon-btn {
-            width: 34px !important;
-            height: 34px !important;
+            width: 36px !important;
+            height: 36px !important;
           }
           .header-actions {
             gap: 0.35rem !important;

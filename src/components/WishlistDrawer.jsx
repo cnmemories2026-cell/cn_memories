@@ -89,9 +89,12 @@ export default function WishlistDrawer({
                   style={{
                     width: '72px',
                     height: '72px',
-                    objectFit: 'cover',
+                    objectFit: 'contain',
+                    objectPosition: 'center',
+                    padding: '4px',
                     borderRadius: 'var(--radius-sm)',
-                    background: 'var(--bg-beige)'
+                    background: 'var(--bg-beige)',
+                    border: '1px solid var(--border-subtle)'
                   }}
                 />
 

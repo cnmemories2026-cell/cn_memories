@@ -22,7 +22,7 @@ import AdminDashboard from './components/AdminDashboard';
 import CustomerMyOrdersModal from './components/CustomerMyOrdersModal';
 import CustomerAuthModal from './components/CustomerAuthModal';
 import CustomerAccountModal from './components/CustomerAccountModal';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, ArrowUp } from 'lucide-react';
 
 // Empty initial products seed as requested by user
 const initialSeedProducts = [];
@@ -108,6 +108,7 @@ export default function App() {
   const [completedOrder, setCompletedOrder] = useState(null);
   const [trackingOpen, setTrackingOpen] = useState(false);
   const [myOrdersOpen, setMyOrdersOpen] = useState(false);
+  const [showBackToTop, setShowBackToTop] = useState(false);
 
   // Admin Auth & Portal State
   const [adminLoginOpen, setAdminLoginOpen] = useState(false);
@@ -122,6 +123,18 @@ export default function App() {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(''), 4000);
   };
+
+  // Scroll Listener & Manual Scroll Restoration for Home Navigation
+  useEffect(() => {
+    if (typeof window !== 'undefined' && 'scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    const handleWindowScroll = () => {
+      setShowBackToTop(window.scrollY > 300);
+    };
+    window.addEventListener('scroll', handleWindowScroll);
+    return () => window.removeEventListener('scroll', handleWindowScroll);
+  }, []);
 
   // Trigger Admin Auth Modal
   const handleOpenAdminAuth = () => {
@@ -288,8 +301,23 @@ export default function App() {
   };
 
   const handleNavigateSection = (sectionId) => {
+    if (!sectionId || sectionId === 'hero' || sectionId === 'top' || sectionId === 'home') {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+      return;
+    }
     const el = document.getElementById(sectionId);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    if (el) {
+      const navbarHeight = 70;
+      const elementPosition = el.getBoundingClientRect().top + window.pageYOffset;
+      const offsetPosition = elementPosition - navbarHeight;
+      window.scrollTo({ top: offsetPosition, left: 0, behavior: 'instant' });
+    } else {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    }
   };
 
   const handleRequireCustomerAuth = (totals) => {
@@ -472,7 +500,7 @@ export default function App() {
           position: 'fixed',
           top: '20px',
           right: '20px',
-          background: 'var(--primary-wine)',
+          background: 'var(--primary-orange)',
           color: '#ffffff',
           padding: '0.85rem 1.5rem',
           borderRadius: 'var(--radius-md)',
@@ -572,6 +600,33 @@ export default function App() {
         }}
         onOpenAdminAuth={handleOpenAdminAuth}
       />
+
+      {/* FLOATING BACK-TO-TOP BUTTON */}
+      {showBackToTop && (
+        <button
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          title="Scroll to Homepage Top"
+          className="btn-3d celebrate-pop"
+          style={{
+            position: 'fixed',
+            bottom: '24px',
+            right: '24px',
+            width: '46px',
+            height: '46px',
+            borderRadius: '50%',
+            background: 'linear-gradient(135deg, var(--primary-orange) 0%, var(--primary-orange-dark) 100%)',
+            color: '#ffffff',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxShadow: '0 8px 24px rgba(107, 29, 47, 0.3)',
+            zIndex: 140,
+            border: '2px solid rgba(255, 255, 255, 0.3)'
+          }}
+        >
+          <ArrowUp size={22} />
+        </button>
+      )}
 
       {/* CUSTOMER MODALS & DRAWERS */}
       

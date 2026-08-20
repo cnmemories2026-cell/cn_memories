@@ -97,7 +97,9 @@ const initialReviews = [
 const initialSettings = {
   shippingFee: 70,
   upiId: "thinshan13-2@oksbi",
-  upiPhone: "8825935121"
+  upiPhone: "8825935121",
+  instagramId: "ss_trendy_mart",
+  instagramUrl: "https://instagram.com/ss_trendy_mart"
 };
 
 const defaultAdminPassHash = hashData('ChaNish@1724');

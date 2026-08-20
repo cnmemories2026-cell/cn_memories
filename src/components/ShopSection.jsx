@@ -14,7 +14,8 @@ export default function ShopSection({
   setSearchQuery
 }) {
   // Filter States
-  const [maxPrice, setMaxPrice] = useState(3000);
+  const [maxPrice, setMaxPrice] = useState(5000);
+  const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [inStockOnly, setInStockOnly] = useState(false);
   const [filterFeatured, setFilterFeatured] = useState(false);
   const [filterBestSeller, setFilterBestSeller] = useState(false);
@@ -23,10 +24,21 @@ export default function ShopSection({
   // Sort State
   const [sortBy, setSortBy] = useState('featured');
 
+  const categoriesList = [
+    { label: 'All Items', value: 'ALL', emoji: '🛍️', bg: '#FAF6F0' },
+    { label: 'Mini Bakery', value: 'Bakery', emoji: '🍰', bg: '#FFE5D9' },
+    { label: 'Mini Kitchenware', value: 'Kitchenware', emoji: '🍳', bg: '#FFF1C5' },
+    { label: 'Mini Home Decor', value: 'Home Decor', emoji: '🏠', bg: '#E2F4F1' },
+    { label: 'Gift Items', value: 'Gifts', emoji: '🎁', bg: '#FFD8BE' },
+    { label: 'Mini Collectibles', value: 'Collectibles', emoji: '🧸', bg: '#FFEBE0' },
+    { label: 'Custom Products', value: 'Personalized', emoji: '✨', bg: '#FDF0ED' }
+  ];
+
   // Reset Filters
   const handleReset = () => {
     setSearchQuery('');
-    setMaxPrice(3000);
+    setSelectedCategory('ALL');
+    setMaxPrice(5000);
     setInStockOnly(false);
     setFilterFeatured(false);
     setFilterBestSeller(false);
@@ -37,6 +49,13 @@ export default function ShopSection({
   // Filter & Sort Logic
   const filteredProducts = useMemo(() => {
     return products.filter((p) => {
+      // Category filter
+      if (selectedCategory !== 'ALL') {
+        const cat = p.category ? p.category.toLowerCase() : '';
+        const target = selectedCategory.toLowerCase();
+        if (!cat.includes(target) && !(target === 'gifts' && cat.includes('gift'))) return false;
+      }
+
       // Search query matching Name, Description, or Product Code
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
@@ -66,7 +85,7 @@ export default function ShopSection({
       // Default: featured first
       return (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
     });
-  }, [products, searchQuery, maxPrice, inStockOnly, filterFeatured, filterBestSeller, filterNewArrival, sortBy]);
+  }, [products, searchQuery, selectedCategory, maxPrice, inStockOnly, filterFeatured, filterBestSeller, filterNewArrival, sortBy]);
 
   return (
     <section id="shop" style={{
@@ -77,11 +96,48 @@ export default function ShopSection({
         
         {/* Section Header */}
         <div className="section-header">
-          <span className="section-subtitle">Handpicked Luxury Collection</span>
-          <h2 className="section-title">Find Something Special</h2>
+          <span className="section-subtitle">✨ SS Trendy Mart Catalog</span>
+          <h2 className="section-title">Explore Trendy Gifts & Collections 🛍️</h2>
           <p className="section-desc">
-            Explore our curated catalog of meaningful gifts, preserved blooms, and custom keepsakes.
+            Handpicked quality gifts, mini kitchenware, custom keepsakes, and celebration boxes.
           </p>
+        </div>
+
+        {/* 3D Category Shortcut Cards Bar with Warm Palette */}
+        <div style={{
+          display: 'flex',
+          gap: '0.85rem',
+          overflowX: 'auto',
+          paddingBottom: '1.25rem',
+          marginBottom: '2rem'
+        }}>
+          {categoriesList.map((cat) => {
+            const active = selectedCategory === cat.value;
+            return (
+              <button
+                key={cat.value}
+                onClick={() => setSelectedCategory(cat.value)}
+                className="btn-3d"
+                style={{
+                  padding: '0.65rem 1.25rem',
+                  borderRadius: 'var(--radius-full)',
+                  fontSize: '0.875rem',
+                  fontWeight: 700,
+                  whiteSpace: 'nowrap',
+                  background: active ? 'linear-gradient(135deg, var(--primary-orange) 0%, var(--primary-orange-dark) 100%)' : cat.bg,
+                  color: active ? '#ffffff' : 'var(--text-dark)',
+                  border: active ? '1px solid var(--primary-orange)' : '1px solid var(--border-subtle)',
+                  boxShadow: active ? '0 8px 20px rgba(255, 107, 53, 0.25)' : 'var(--shadow-sm)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.45rem'
+                }}
+              >
+                <span>{cat.emoji}</span>
+                <span>{cat.label}</span>
+              </button>
+            );
+          })}
         </div>
 
         {/* Search & Control Toolbar */}
@@ -117,7 +173,7 @@ export default function ShopSection({
               }} />
               <input 
                 type="text"
-                placeholder="Search by gift name, description, or code (e.g. LUX-FLW-01)..."
+                placeholder="Search by gift name, category, or product code..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 style={{
@@ -150,7 +206,7 @@ export default function ShopSection({
 
             {/* Sort Dropdown */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-muted)' }}>Sort by:</span>
+              <span style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-muted)' }}>Sort by:</span>
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
@@ -162,14 +218,14 @@ export default function ShopSection({
                   fontSize: '0.9rem',
                   color: 'var(--text-dark)',
                   cursor: 'pointer',
-                  fontWeight: 600
+                  fontWeight: 700
                 }}
               >
-                <option value="featured">Featured First</option>
-                <option value="newest">New Arrivals</option>
-                <option value="price-asc">Price: Low to High</option>
-                <option value="price-desc">Price: High to Low</option>
-                <option value="popular">Most Popular</option>
+                <option value="featured">Featured First ⭐</option>
+                <option value="newest">New Arrivals ✨</option>
+                <option value="price-asc">Price: Low to High 💰</option>
+                <option value="price-desc">Price: High to Low 💎</option>
+                <option value="popular">Most Popular 🔥</option>
               </select>
             </div>
 
@@ -185,7 +241,7 @@ export default function ShopSection({
             borderTop: '1px solid var(--border-subtle)',
             fontSize: '0.875rem'
           }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 700, color: 'var(--primary-wine)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 700, color: 'var(--primary-orange)' }}>
               <SlidersHorizontal size={16} />
               <span>Filters:</span>
             </div>
@@ -195,44 +251,44 @@ export default function ShopSection({
               <span style={{ color: 'var(--text-muted)' }}>Max Price: <strong>₹{maxPrice}</strong></span>
               <input 
                 type="range"
-                min="300"
-                max="3000"
+                min="100"
+                max="5000"
                 step="100"
                 value={maxPrice}
                 onChange={(e) => setMaxPrice(Number(e.target.value))}
-                style={{ accentColor: 'var(--primary-wine)', cursor: 'pointer' }}
+                style={{ accentColor: 'var(--primary-orange)', cursor: 'pointer' }}
               />
             </div>
 
             {/* Badge Toggles */}
-            <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', cursor: 'pointer' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', cursor: 'pointer', fontWeight: 600 }}>
               <input 
                 type="checkbox" 
                 checked={filterBestSeller} 
                 onChange={(e) => setFilterBestSeller(e.target.checked)}
-                style={{ accentColor: 'var(--primary-wine)' }}
+                style={{ accentColor: 'var(--primary-orange)' }}
               />
-              <span>Best Sellers</span>
+              <span>🔥 Bestsellers</span>
             </label>
 
-            <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', cursor: 'pointer' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', cursor: 'pointer', fontWeight: 600 }}>
               <input 
                 type="checkbox" 
                 checked={filterNewArrival} 
                 onChange={(e) => setFilterNewArrival(e.target.checked)}
-                style={{ accentColor: 'var(--primary-wine)' }}
+                style={{ accentColor: 'var(--primary-orange)' }}
               />
-              <span>New Arrivals</span>
+              <span>✨ New Arrivals</span>
             </label>
 
-            <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', cursor: 'pointer' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', cursor: 'pointer', fontWeight: 600 }}>
               <input 
                 type="checkbox" 
                 checked={inStockOnly} 
                 onChange={(e) => setInStockOnly(e.target.checked)}
-                style={{ accentColor: 'var(--primary-wine)' }}
+                style={{ accentColor: 'var(--primary-orange)' }}
               />
-              <span>In Stock Only</span>
+              <span>📦 In Stock Only</span>
             </label>
 
             {/* Reset Button */}
@@ -243,7 +299,7 @@ export default function ShopSection({
                 display: 'flex',
                 alignItems: 'center',
                 gap: '0.35rem',
-                color: 'var(--primary-wine)',
+                color: 'var(--primary-orange)',
                 fontWeight: 700,
                 fontSize: '0.825rem'
               }}
@@ -283,8 +339,8 @@ export default function ShopSection({
               width: '64px',
               height: '64px',
               borderRadius: '50%',
-              background: 'var(--bg-blush)',
-              color: 'var(--primary-wine)',
+              background: 'var(--bg-peach)',
+              color: 'var(--primary-orange)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -292,11 +348,11 @@ export default function ShopSection({
             }}>
               <Sparkles size={32} />
             </div>
-            <h3 style={{ fontSize: '1.35rem', marginBottom: '0.5rem' }}>No Gifts Found</h3>
+            <h3 style={{ fontSize: '1.35rem', marginBottom: '0.5rem' }}>No Products Found 🛍️</h3>
             <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '1.5rem' }}>
-              We couldn't find any gifts matching your exact search or filter criteria.
+              We couldn't find any products matching your exact search or filter criteria.
             </p>
-            <button onClick={handleReset} className="btn-primary">
+            <button onClick={handleReset} className="btn-primary btn-3d">
               <RotateCcw size={16} />
               <span>Reset Filters & Show All</span>
             </button>

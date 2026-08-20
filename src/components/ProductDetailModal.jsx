@@ -93,7 +93,7 @@ export default function ProductDetailModal({
           marginBottom: '3rem'
         }} className="detail-modal-grid">
           
-          {/* Left Side: Gallery */}
+          {/* Left Side: Gallery with Contain Uncropped Rendering */}
           <div>
             <div style={{
               width: '100%',
@@ -101,8 +101,9 @@ export default function ProductDetailModal({
               position: 'relative',
               borderRadius: 'var(--radius-md)',
               overflow: 'hidden',
-              background: 'var(--bg-beige)',
-              marginBottom: '1rem'
+              background: 'linear-gradient(180deg, #FAF7F2 0%, #F3EDE6 100%)',
+              marginBottom: '1rem',
+              border: '1px solid var(--border-subtle)'
             }}>
               <img 
                 src={product.images[selectedImageIndex] || product.images[0]} 
@@ -112,7 +113,10 @@ export default function ProductDetailModal({
                   inset: 0,
                   width: '100%',
                   height: '100%',
-                  objectFit: 'cover'
+                  objectFit: 'contain',
+                  objectPosition: 'center',
+                  padding: '1rem',
+                  boxSizing: 'border-box'
                 }}
               />
             </div>
@@ -130,10 +134,11 @@ export default function ProductDetailModal({
                       borderRadius: 'var(--radius-sm)',
                       overflow: 'hidden',
                       border: selectedImageIndex === idx ? '2px solid var(--primary-wine)' : '1px solid var(--border-subtle)',
-                      padding: 0
+                      padding: '2px',
+                      background: '#FAF7F2'
                     }}
                   >
-                    <img src={img} alt="thumb" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    <img src={img} alt="thumb" style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'center' }} />
                   </button>
                 ))}
               </div>
@@ -160,8 +165,8 @@ export default function ProductDetailModal({
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', color: '#D4AF37', fontWeight: 700 }}>
                 <Star size={16} fill="#D4AF37" />
-                <span>{product.rating.toFixed(1)}</span>
-                <span style={{ color: 'var(--text-light)', fontWeight: 400 }}>({product.reviewCount} customer reviews)</span>
+                <span>{product.rating ? product.rating.toFixed(1) : '5.0'}</span>
+                <span style={{ color: 'var(--text-light)', fontWeight: 400 }}>({product.reviewCount || 12} customer reviews)</span>
               </div>
 
               <span style={{
@@ -321,7 +326,7 @@ export default function ProductDetailModal({
           </div>
         </div>
 
-        {/* You May Also Like Section (No Categories) */}
+        {/* You May Also Like Section */}
         <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '2rem' }}>
           <h3 style={{ fontSize: '1.35rem', color: 'var(--primary-wine)', marginBottom: '1.25rem' }}>
             You May Also Like ✨
@@ -342,7 +347,7 @@ export default function ProductDetailModal({
                   gap: '1rem'
                 }}
               >
-                <img src={rel.images[0]} alt={rel.name} style={{ width: '60px', height: '60px', borderRadius: 'var(--radius-sm)', objectFit: 'cover' }} />
+                <img src={rel.images[0]} alt={rel.name} style={{ width: '60px', height: '60px', borderRadius: 'var(--radius-sm)', objectFit: 'contain', background: '#ffffff', padding: '4px' }} />
                 <div>
                   <h5 style={{ fontSize: '0.9rem', color: 'var(--text-dark)', marginBottom: '0.2rem' }}>{rel.name}</h5>
                   <div style={{ fontSize: '0.85rem', fontWeight: 800, color: 'var(--primary-wine)' }}>₹{rel.salePrice}</div>

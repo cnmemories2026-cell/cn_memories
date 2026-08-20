@@ -192,7 +192,11 @@ export default function CartDrawer({
                       width: '80px',
                       height: '80px',
                       borderRadius: 'var(--radius-sm)',
-                      objectFit: 'cover'
+                      objectFit: 'contain',
+                      objectPosition: 'center',
+                      background: 'var(--bg-beige)',
+                      padding: '4px',
+                      border: '1px solid var(--border-subtle)'
                     }}
                   />
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Heart, ShieldCheck, Truck, Lock, Phone, Mail, MapPin } from 'lucide-react';
+import { Heart, ShieldCheck, Truck, Lock, Phone, Mail, MapPin, Home } from 'lucide-react';
 import logoImg from '../../logo.png';
 
 export default function Footer({
@@ -30,11 +30,11 @@ export default function Footer({
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.25rem' }}>
               <img 
                 src={logoImg} 
-                alt="CN Memories Logo" 
+                alt="SS Trendy Mart Logo" 
                 style={{
-                  height: '42px',
+                  height: '44px',
                   width: 'auto',
-                  maxHeight: '42px',
+                  maxHeight: '44px',
                   objectFit: 'contain',
                   filter: 'brightness(1.1)'
                 }} 
@@ -45,7 +45,7 @@ export default function Footer({
                 fontWeight: '800',
                 color: '#ffffff'
               }}>
-                CN Memories
+                SS Trendy Mart
               </span>
             </div>
 
@@ -55,21 +55,21 @@ export default function Footer({
               lineHeight: 1.6,
               marginBottom: '1.5rem'
             }}>
-              Curating luxury personalized keepsakes, preserved flowers, and artisanal celebration gift hampers crafted with love in Tamil Nadu.
+              Curating luxury personalized keepsakes, preserved flowers, mini kitchenware, and artisanal celebration hampers crafted with love in Tamil Nadu.
             </p>
 
             <div style={{ display: 'flex', gap: '1.25rem', color: '#ffffff', flexWrap: 'wrap' }}>
               <a 
-                href="https://instagram.com/cn_memories_" 
+                href="https://instagram.com/ss_trendy_mart" 
                 target="_blank" 
                 rel="noreferrer"
-                style={{ color: '#ffffff', textDecoration: 'none', opacity: 0.9, fontWeight: 600, fontSize: '0.85rem' }}
+                style={{ color: '#ffffff', textDecoration: 'none', opacity: 0.9, fontWeight: 700, fontSize: '0.85rem' }}
               >
-                📸 @cn_memories_
+                📸 @ss_trendy_mart
               </a>
 
               <a 
-                href="https://wa.me/918825935121?text=Hi%20CN%20Memories,%20I%20have%20a%20query%20about%20a%20gift." 
+                href="https://wa.me/918825935121?text=Hi%20SS%20Trendy%20Mart,%20I%20have%20a%20query%20about%20a%20product." 
                 target="_blank" 
                 rel="noreferrer"
                 style={{ color: '#25D366', textDecoration: 'none', fontWeight: 700, fontSize: '0.85rem', display: 'inline-flex', alignItems: 'center', gap: '0.2rem' }}
@@ -79,19 +79,28 @@ export default function Footer({
             </div>
           </div>
 
-          {/* Col 2: Shop Collections */}
+          {/* Col 2: Customer Care Navigation */}
           <div>
             <h4 style={{
               fontFamily: 'var(--font-heading)',
               fontSize: '1.15rem',
-              color: 'var(--accent-gold)',
+              color: 'var(--primary-orange-light)',
               marginBottom: '1.25rem'
             }}>
-              Customer Care
+              Quick Navigation 🏠
             </h4>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '0.75rem', fontSize: '0.9rem', color: '#CCCCCC' }}>
-              <li><button onClick={() => onNavigateSection('shop')} style={{ color: 'inherit' }}>Shop All Gifts</button></li>
-              <li><button onClick={() => onNavigateSection('shop')} style={{ color: 'inherit' }}>Custom Keepsakes</button></li>
+              <li>
+                <button 
+                  onClick={() => onNavigateSection('hero')} 
+                  style={{ color: '#ffffff', fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
+                >
+                  <Home size={16} color="var(--primary-orange)" />
+                  <span>Homepage Top 🏠</span>
+                </button>
+              </li>
+              <li><button onClick={() => onNavigateSection('shop')} style={{ color: 'inherit' }}>Shop All Gifts 🛍️</button></li>
+              <li><button onClick={() => onNavigateSection('shop')} style={{ color: 'inherit' }}>Custom Keepsakes ✨</button></li>
               <li><button onClick={onOpenTracking} style={{ color: 'inherit' }}>Track Your Order 📦</button></li>
               <li><button onClick={() => onNavigateSection('reviews')} style={{ color: 'inherit' }}>Customer Reviews ❤️</button></li>
             </ul>
@@ -102,20 +111,21 @@ export default function Footer({
             <h4 style={{
               fontFamily: 'var(--font-heading)',
               fontSize: '1.15rem',
-              color: 'var(--accent-gold)',
+              color: 'var(--primary-orange-light)',
               marginBottom: '1.25rem'
             }}>
-              Our Studio
+              SS Trendy Mart 🏬
             </h4>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '0.75rem', fontSize: '0.9rem', color: '#CCCCCC' }}>
-              <li><button onClick={() => onNavigateSection('shop')} style={{ color: 'inherit' }}>CN Memories Catalog</button></li>
-              <li><button onClick={() => onNavigateSection('reviews')} style={{ color: 'inherit' }}>Customer Love Stories</button></li>
-              <li><span style={{ color: '#888888' }}>Privacy & Terms</span></li>
+              <li><button onClick={() => onNavigateSection('hero')} style={{ color: 'inherit' }}>Return to Top ⬆️</button></li>
+              <li><button onClick={() => onNavigateSection('shop')} style={{ color: 'inherit' }}>Product Catalog 🎁</button></li>
+              <li><button onClick={() => onNavigateSection('reviews')} style={{ color: 'inherit' }}>Customer Love Stories ⭐</button></li>
+              <li><span style={{ color: '#888888' }}>Privacy & Terms 📜</span></li>
               <li>
                 <button 
                   onClick={onOpenAdminAuth}
                   style={{
-                    color: 'var(--accent-gold)',
+                    color: 'var(--primary-orange-light)',
                     fontWeight: 700,
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -134,26 +144,26 @@ export default function Footer({
             <h4 style={{
               fontFamily: 'var(--font-heading)',
               fontSize: '1.15rem',
-              color: 'var(--accent-gold)',
+              color: 'var(--primary-orange-light)',
               marginBottom: '1.25rem'
             }}>
-              Contact Us
+              Contact Us 📞
             </h4>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem', fontSize: '0.875rem', color: '#CCCCCC' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                <Phone size={16} color="var(--accent-rose)" />
+                <Phone size={16} color="var(--primary-orange)" />
                 <a href="tel:8825935121" style={{ color: '#CCCCCC', textDecoration: 'none' }}>
                   +91 88259 35121
                 </a>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                <Mail size={16} color="var(--accent-rose)" />
+                <Mail size={16} color="var(--primary-orange)" />
                 <a href="mailto:cnmemories2026@gmail.com" style={{ color: '#CCCCCC', textDecoration: 'none' }}>
                   cnmemories2026@gmail.com
                 </a>
               </div>
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.6rem' }}>
-                <MapPin size={18} color="var(--accent-rose)" style={{ flexShrink: 0, marginTop: '2px' }} />
+                <MapPin size={18} color="var(--primary-orange)" style={{ flexShrink: 0, marginTop: '2px' }} />
                 <span>Chengalpattu, Mahindra City, Tamil Nadu</span>
               </div>
             </div>
@@ -174,14 +184,20 @@ export default function Footer({
           color: '#888888'
         }}>
           <div>
-            © {new Date().getFullYear()} CN Memories. All rights reserved. | Chengalpattu, Mahindra City, Tamil Nadu
+            © {new Date().getFullYear()} SS Trendy Mart. All rights reserved. | Chengalpattu, Mahindra City, Tamil Nadu
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
-            <span>Verified Google Pay / UPI Payments</span>
+            <span>Verified Google Pay / UPI Payments 💳</span>
+            <button 
+              onClick={() => onNavigateSection('hero')}
+              style={{ color: 'var(--primary-orange-light)', fontWeight: 700 }}
+            >
+              Back to Top ⬆️
+            </button>
             <button 
               onClick={onOpenAdminAuth}
-              style={{ color: 'var(--accent-gold)', fontWeight: 700 }}
+              style={{ color: 'var(--primary-orange-light)', fontWeight: 700 }}
             >
               Executive Admin 👑
             </button>

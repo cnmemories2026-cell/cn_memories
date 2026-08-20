@@ -257,7 +257,7 @@ export default function AdminDashboard({
   const openAddForm = () => {
     setEditingProduct(null);
     setName('');
-    setCode('CNM-PROD-' + Math.floor(100 + Math.random() * 900));
+    setCode('SSTM-PROD-' + Math.floor(100 + Math.random() * 900));
     setCategory(categories[0]?.name || 'Gifts');
     setDescription('');
     setPrice(999);
@@ -293,7 +293,7 @@ export default function AdminDashboard({
     const productPayload = {
       id: editingProduct ? editingProduct.id : 'p_' + Date.now(),
       name: name || 'New Gift Item',
-      code: code || ('CNM-PROD-' + Math.floor(100 + Math.random() * 900)),
+      code: code || ('SSTM-PROD-' + Math.floor(100 + Math.random() * 900)),
       category: category || 'Gifts',
       description: description || '',
       price: Number(price) || 0,
@@ -361,7 +361,7 @@ export default function AdminDashboard({
         className="admin-sidebar"
         style={{
           width: '260px',
-          background: 'var(--primary-wine)',
+          background: 'linear-gradient(180deg, #1E1F2B 0%, #2B2D42 100%)',
           color: '#ffffff',
           display: 'flex',
           flexDirection: 'column',
@@ -381,20 +381,20 @@ export default function AdminDashboard({
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <div style={{
-              width: '38px',
-              height: '38px',
+              width: '40px',
+              height: '40px',
               borderRadius: '50%',
-              background: 'rgba(255,255,255,0.15)',
+              background: 'rgba(255,255,255,0.18)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '1.1rem'
+              fontSize: '1.2rem'
             }}>
               👑
             </div>
             <div>
-              <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#ffffff', lineHeight: 1.1 }}>CN Memories</div>
-              <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.7)', textTransform: 'uppercase', letterSpacing: '0.1em', marginTop: '3px' }}>Executive Portal</div>
+              <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#ffffff', lineHeight: 1.1 }}>SS Trendy Mart</div>
+              <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.7)', textTransform: 'uppercase', letterSpacing: '0.1em', marginTop: '3px' }}>Executive Portal 🛍️</div>
             </div>
           </div>
 
@@ -412,12 +412,12 @@ export default function AdminDashboard({
         <nav style={{ flexGrow: 1, padding: '1.25rem 0.85rem', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
           {[
             { id: 'overview', label: 'Dashboard', icon: <LayoutDashboard size={18} /> },
-            { id: 'products', label: `Products (${products.length})`, icon: <Package size={18} /> },
-            { id: 'categories', label: `Categories (${categories.length})`, icon: <Layers size={18} /> },
-            { id: 'coupons', label: `Coupons (${coupons.length})`, icon: <Tag size={18} /> },
-            { id: 'orders', label: `Orders (${orders.length})`, icon: <ShoppingCart size={18} /> },
-            { id: 'verification', label: `Payment Proofs (${paymentProofPendingCount})`, icon: <CheckCircle2 size={18} /> },
-            { id: 'reviews', label: `Reviews (${reviews.length})`, icon: <MessageSquare size={18} /> }
+            { id: 'products', label: `📦 Products (${products.length})`, icon: <Package size={18} /> },
+            { id: 'categories', label: `📁 Categories (${categories.length})`, icon: <Layers size={18} /> },
+            { id: 'coupons', label: `🏷️ Coupons (${coupons.length})`, icon: <Tag size={18} /> },
+            { id: 'orders', label: `🛒 Orders (${orders.length})`, icon: <ShoppingCart size={18} /> },
+            { id: 'verification', label: `💳 Payments (${paymentProofPendingCount})`, icon: <CheckCircle2 size={18} /> },
+            { id: 'reviews', label: `⭐ Reviews (${reviews.length})`, icon: <MessageSquare size={18} /> }
           ].map(item => (
             <button
               key={item.id}
@@ -508,7 +508,7 @@ export default function AdminDashboard({
               <h1 style={{ fontSize: '1.25rem', color: 'var(--primary-wine)', marginBottom: 0, textTransform: 'capitalize' }}>
                 {activeTab === 'overview' ? 'Overview' : `${activeTab} Management`}
               </h1>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>CN Memories — Tamil Nadu</div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>SS Trendy Mart — Executive Dashboard 🏬</div>
             </div>
           </div>
 
@@ -527,44 +527,55 @@ export default function AdminDashboard({
             <div>
               <div style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
                 gap: '1rem',
                 marginBottom: '2rem'
-              }}>
-                <div style={{ background: '#ffffff', padding: '1.25rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-sm)' }}>
-                  <div style={{ fontSize: '0.775rem', color: 'var(--text-muted)', fontWeight: 600 }}>Total Revenue</div>
+              }} className="perspective-container">
+                
+                {/* 3D Dashboard Card 1: Today's Revenue */}
+                <div className="card-3d" style={{ background: '#ffffff', padding: '1.25rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-sm)' }}>
+                  <div style={{ fontSize: '0.775rem', color: 'var(--text-muted)', fontWeight: 700 }}>💰 Total Revenue</div>
                   <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--primary-wine)', marginTop: '0.2rem' }}>₹{totalSales.toLocaleString('en-IN')}</div>
                 </div>
 
-                <div style={{ background: '#ffffff', padding: '1.25rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-sm)' }}>
-                  <div style={{ fontSize: '0.775rem', color: 'var(--text-muted)', fontWeight: 600 }}>Active Products</div>
+                {/* 3D Dashboard Card 2: Total Products */}
+                <div className="card-3d" style={{ background: '#ffffff', padding: '1.25rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-sm)' }}>
+                  <div style={{ fontSize: '0.775rem', color: 'var(--text-muted)', fontWeight: 700 }}>📦 Total Products</div>
                   <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--text-dark)', marginTop: '0.2rem' }}>{totalProductsCount}</div>
                 </div>
 
-                <div style={{ background: '#ffffff', padding: '1.25rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-sm)' }}>
-                  <div style={{ fontSize: '0.775rem', color: 'var(--text-muted)', fontWeight: 600 }}>Active Coupons</div>
+                {/* 3D Dashboard Card 3: Orders Count */}
+                <div className="card-3d" style={{ background: '#ffffff', padding: '1.25rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-sm)' }}>
+                  <div style={{ fontSize: '0.775rem', color: 'var(--text-muted)', fontWeight: 700 }}>🛒 Orders Count</div>
+                  <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--text-dark)', marginTop: '0.2rem' }}>{orders.length}</div>
+                </div>
+
+                {/* 3D Dashboard Card 4: Active Coupons */}
+                <div className="card-3d" style={{ background: '#ffffff', padding: '1.25rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-sm)' }}>
+                  <div style={{ fontSize: '0.775rem', color: 'var(--text-muted)', fontWeight: 700 }}>🏷️ Active Coupons</div>
                   <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--text-dark)', marginTop: '0.2rem' }}>{coupons.filter(c => c.active !== false).length}</div>
                 </div>
 
-                <div style={{ background: '#FFF3E0', padding: '1.25rem', borderRadius: 'var(--radius-md)', border: '1px solid #FFE0B2' }}>
-                  <div style={{ fontSize: '0.775rem', color: '#E65100', fontWeight: 600 }}>Pending Verification</div>
+                {/* 3D Dashboard Card 5: Pending Verification */}
+                <div className="card-3d" style={{ background: '#FFF3E0', padding: '1.25rem', borderRadius: 'var(--radius-md)', border: '1px solid #FFE0B2' }}>
+                  <div style={{ fontSize: '0.775rem', color: '#E65100', fontWeight: 700 }}>⚠️ Pending Proofs</div>
                   <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#E65100', marginTop: '0.2rem' }}>{paymentProofPendingCount}</div>
                 </div>
               </div>
 
               <h3 style={{ fontSize: '1.15rem', color: 'var(--primary-wine)', marginBottom: '0.85rem' }}>Quick Actions</h3>
               <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-                <button type="button" onClick={() => setActiveTab('verification')} className="btn-primary" style={{ padding: '0.65rem 1.1rem', fontSize: '0.85rem' }}>
+                <button type="button" onClick={() => setActiveTab('verification')} className="btn-primary btn-3d" style={{ padding: '0.65rem 1.1rem', fontSize: '0.85rem' }}>
                   <CheckCircle2 size={16} />
                   <span>Verify Payments ({paymentProofPendingCount})</span>
                 </button>
 
-                <button type="button" onClick={() => setActiveTab('coupons')} className="btn-secondary" style={{ padding: '0.65rem 1.1rem', fontSize: '0.85rem' }}>
+                <button type="button" onClick={() => setActiveTab('coupons')} className="btn-secondary btn-3d" style={{ padding: '0.65rem 1.1rem', fontSize: '0.85rem' }}>
                   <Tag size={16} />
                   <span>Manage Coupons ({coupons.length})</span>
                 </button>
 
-                <button type="button" onClick={openAddForm} className="btn-primary" style={{ padding: '0.65rem 1.1rem', fontSize: '0.85rem', touchAction: 'manipulation' }}>
+                <button type="button" onClick={openAddForm} className="btn-primary btn-3d" style={{ padding: '0.65rem 1.1rem', fontSize: '0.85rem', touchAction: 'manipulation' }}>
                   <Plus size={16} />
                   <span>+ Add New Product</span>
                 </button>
@@ -597,7 +608,7 @@ export default function AdminDashboard({
                   </div>
                 </div>
 
-                <button type="button" onClick={openAddForm} className="btn-primary" style={{ padding: '0.55rem 1rem', fontSize: '0.85rem', touchAction: 'manipulation' }}>
+                <button type="button" onClick={openAddForm} className="btn-primary btn-3d" style={{ padding: '0.55rem 1rem', fontSize: '0.85rem', touchAction: 'manipulation' }}>
                   <Plus size={16} />
                   <span>+ Add Product</span>
                 </button>
@@ -626,7 +637,7 @@ export default function AdminDashboard({
                       filteredProducts.map((p) => (
                         <tr key={p.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                           <td style={{ padding: '0.75rem' }}>
-                            <img src={p.images[0]} alt={p.name} style={{ width: '42px', height: '42px', borderRadius: 'var(--radius-sm)', objectFit: 'cover' }} />
+                            <img src={p.images[0]} alt={p.name} style={{ width: '42px', height: '42px', borderRadius: 'var(--radius-sm)', objectFit: 'contain', objectPosition: 'center', background: 'var(--bg-beige)', padding: '2px', border: '1px solid var(--border-subtle)' }} />
                           </td>
                           <td style={{ padding: '0.75rem' }}>
                             <div style={{ fontWeight: 700 }}>{p.name}</div>
@@ -679,7 +690,7 @@ export default function AdminDashboard({
                     setNewCatName('');
                     setNewCatModalOpen(true);
                   }} 
-                  className="btn-primary"
+                  className="btn-primary btn-3d"
                   style={{ padding: '0.55rem 1rem', fontSize: '0.85rem', touchAction: 'manipulation' }}
                 >
                   <FolderPlus size={16} />
@@ -711,7 +722,7 @@ export default function AdminDashboard({
                 <button 
                   type="button"
                   onClick={openAddCouponModal}
-                  className="btn-primary"
+                  className="btn-primary btn-3d"
                   style={{ padding: '0.55rem 1rem', fontSize: '0.85rem', touchAction: 'manipulation' }}
                 >
                   <Plus size={16} />
@@ -755,7 +766,7 @@ export default function AdminDashboard({
                             <button 
                               type="button" 
                               onClick={() => handleToggleCouponActive(coup.id, coup.active !== false)}
-                              className="btn-secondary"
+                              className="btn-secondary btn-3d"
                               style={{ padding: '0.25rem 0.65rem', fontSize: '0.75rem', background: coup.active !== false ? '#E8F5E9' : '#FFEBEE', color: coup.active !== false ? '#2D6A4F' : '#A4161A', fontWeight: 700 }}
                             >
                               {coup.active !== false ? 'Active ✓' : 'Inactive ✖'}
@@ -817,8 +828,8 @@ export default function AdminDashboard({
                         </div>
 
                         <div style={{ display: 'flex', gap: '0.5rem' }}>
-                          <button type="button" onClick={() => onVerifyPayment(ord.orderId, 'Payment Verified')} className="btn-primary" style={{ padding: '0.4rem 0.85rem', fontSize: '0.775rem', background: '#2D6A4F' }}>Verify</button>
-                          <button type="button" onClick={() => onVerifyPayment(ord.orderId, 'Payment Rejected', 'Invalid screenshot')} className="btn-secondary" style={{ padding: '0.4rem 0.85rem', fontSize: '0.775rem', color: '#A4161A' }}>Reject</button>
+                          <button type="button" onClick={() => onVerifyPayment(ord.orderId, 'Payment Verified')} className="btn-primary btn-3d" style={{ padding: '0.4rem 0.85rem', fontSize: '0.775rem', background: '#2D6A4F' }}>Verify</button>
+                          <button type="button" onClick={() => onVerifyPayment(ord.orderId, 'Payment Rejected', 'Invalid screenshot')} className="btn-secondary btn-3d" style={{ padding: '0.4rem 0.85rem', fontSize: '0.775rem', color: '#A4161A' }}>Reject</button>
                         </div>
                       </div>
                     </div>
@@ -841,7 +852,7 @@ export default function AdminDashboard({
                       <p style={{ fontSize: '0.85rem', fontStyle: 'italic', margin: '0.2rem 0' }}>"{rev.review}"</p>
                     </div>
                     <div style={{ display: 'flex', gap: '0.4rem' }}>
-                      <button type="button" onClick={() => onToggleReviewVisibility(rev.id, !(rev.published !== false))} className="btn-secondary" style={{ padding: '0.35rem 0.65rem', fontSize: '0.75rem' }}>
+                      <button type="button" onClick={() => onToggleReviewVisibility(rev.id, !(rev.published !== false))} className="btn-secondary btn-3d" style={{ padding: '0.35rem 0.65rem', fontSize: '0.75rem' }}>
                         {rev.published !== false ? 'Hide' : 'Publish'}
                       </button>
                       <button type="button" onClick={() => onDeleteReview(rev.id)} style={{ color: '#A4161A', padding: '0.35rem' }}><Trash2 size={16} /></button>
@@ -954,7 +965,7 @@ export default function AdminDashboard({
                   <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.75rem', flexWrap: 'wrap' }}>
                     {imageUrls.map((url, idx) => (
                       <div key={idx} style={{ position: 'relative' }}>
-                        <img src={url} alt="Prod" style={{ width: '50px', height: '50px', objectFit: 'cover', borderRadius: 'var(--radius-sm)' }} />
+                        <img src={url} alt="Prod" style={{ width: '50px', height: '50px', objectFit: 'contain', objectPosition: 'center', background: 'var(--bg-beige)', padding: '2px', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-sm)' }} />
                         <button type="button" onClick={() => setImageUrls(prev => prev.filter((_, i) => i !== idx))} style={{ position: 'absolute', top: -5, right: -5, background: '#A4161A', color: '#fff', borderRadius: '50%', width: '18px', height: '18px', fontSize: '10px' }}>×</button>
                       </div>
                     ))}
@@ -965,20 +976,20 @@ export default function AdminDashboard({
               <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', marginTop: '0.35rem' }}>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.825rem', cursor: 'pointer' }}>
                   <input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} />
-                  <span>Featured</span>
+                  <span>Featured ⭐</span>
                 </label>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.825rem', cursor: 'pointer' }}>
                   <input type="checkbox" checked={bestSeller} onChange={(e) => setBestSeller(e.target.checked)} />
-                  <span>Bestseller</span>
+                  <span>Bestseller 🔥</span>
                 </label>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.825rem', cursor: 'pointer' }}>
                   <input type="checkbox" checked={newArrival} onChange={(e) => setNewArrival(e.target.checked)} />
-                  <span>New Arrival</span>
+                  <span>New Arrival ✨</span>
                 </label>
               </div>
 
-              <button type="submit" className="btn-primary" style={{ width: '100%', padding: '0.85rem', fontSize: '1rem', marginTop: '0.5rem' }}>
-                <span>{editingProduct ? 'Save Product Changes' : 'Publish Product to Store'}</span>
+              <button type="submit" className="btn-primary btn-3d" style={{ width: '100%', padding: '0.85rem', fontSize: '1rem', marginTop: '0.5rem' }}>
+                <span>{editingProduct ? 'Save Product Changes' : 'Publish Product to Store 🛍️'}</span>
               </button>
 
             </form>
@@ -997,9 +1008,9 @@ export default function AdminDashboard({
             <form onSubmit={editingCategory ? handleUpdateCategorySubmit : handleAddCategorySubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.35rem' }}>Category Name *</label>
-                <input required type="text" placeholder="e.g. Acrylic Frames, Rose Domes" value={newCatName} onChange={(e) => setNewCatName(e.target.value)} style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', fontSize: '16px' }} />
+                <input required type="text" placeholder="e.g. Mini Bakery, Kitchenware" value={newCatName} onChange={(e) => setNewCatName(e.target.value)} style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', fontSize: '16px' }} />
               </div>
-              <button type="submit" className="btn-primary" style={{ padding: '0.85rem', fontSize: '0.95rem' }}>
+              <button type="submit" className="btn-primary btn-3d" style={{ padding: '0.85rem', fontSize: '0.95rem' }}>
                 <span>{editingCategory ? 'Update Category' : 'Save Category'}</span>
               </button>
             </form>
@@ -1045,7 +1056,7 @@ export default function AdminDashboard({
                 <span>Coupon Active (Customers can apply)</span>
               </label>
 
-              <button type="submit" className="btn-primary" style={{ padding: '0.85rem', fontSize: '0.95rem' }}>
+              <button type="submit" className="btn-primary btn-3d" style={{ padding: '0.85rem', fontSize: '0.95rem' }}>
                 <span>{editingCoupon ? 'Update Coupon' : 'Save Coupon Code'}</span>
               </button>
             </form>

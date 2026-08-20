@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, ShieldCheck, Upload, ArrowRight, CheckCircle2, Copy, Check, AlertCircle, ArrowLeft, RefreshCw, Smartphone } from 'lucide-react';
+import { X, ShieldCheck, Upload, ArrowRight, CheckCircle2, Copy, Check, AlertCircle, ArrowLeft, RefreshCw, Smartphone, Sparkles } from 'lucide-react';
 
 export default function CheckoutModal({
   isOpen,
@@ -213,11 +213,11 @@ export default function CheckoutModal({
         <div style={{ marginBottom: '1.5rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--primary-wine)', marginBottom: '0.25rem' }}>
             <ShieldCheck size={20} />
-            <h2 style={{ fontSize: '1.25rem', marginBottom: 0, color: 'var(--primary-wine)' }}>
-              {step === 1 && 'Step 1: Shipping Details'}
-              {step === 2 && 'Step 2: Google Pay Payment'}
-              {step === 3 && 'Step 3: Upload Screenshot'}
-              {step === 4 && '🎉 Order Placed Successfully'}
+            <h2 style={{ fontSize: '1.25rem', marginBottom: 0, color: 'var(--primary-wine)', fontWeight: 800 }}>
+              {step === 1 && 'Step 1: Shipping Details 🚚'}
+              {step === 2 && 'Step 2: Google Pay Payment 💳'}
+              {step === 3 && 'Step 3: Upload Screenshot 📸'}
+              {step === 4 && '🎉 SALE COMPLETED! Order Placed'}
             </h2>
           </div>
           <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
@@ -272,8 +272,8 @@ export default function CheckoutModal({
               <input type="text" placeholder="Add a sweet note inside the box..." value={giftNote} onChange={(e) => setGiftNote(e.target.value)} style={{ width: '100%', padding: '0.65rem 0.85rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', fontSize: '0.9rem' }} />
             </div>
 
-            <button type="submit" className="btn-primary" style={{ marginTop: '0.5rem', width: '100%', padding: '0.85rem', fontSize: '0.95rem' }}>
-              <span>Proceed to GPay / UPI Payment</span>
+            <button type="submit" className="btn-primary btn-3d" style={{ marginTop: '0.5rem', width: '100%', padding: '0.85rem', fontSize: '0.95rem' }}>
+              <span>Proceed to GPay / UPI Payment 💳</span>
               <ArrowRight size={18} />
             </button>
           </form>
@@ -293,7 +293,7 @@ export default function CheckoutModal({
                   <div style={{ fontSize: '0.725rem', color: 'var(--text-muted)', fontWeight: 600 }}>Google Pay UPI ID</div>
                   <div style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--primary-wine)', wordBreak: 'break-all' }}>{upiId}</div>
                 </div>
-                <button onClick={() => handleCopy(upiId, 'upi')} className="btn-secondary" style={{ padding: '0.4rem 0.65rem', fontSize: '0.75rem' }}>
+                <button onClick={() => handleCopy(upiId, 'upi')} className="btn-secondary btn-3d" style={{ padding: '0.4rem 0.65rem', fontSize: '0.75rem' }}>
                   {copiedUpi ? <Check size={14} color="#2D6A4F" /> : <Copy size={14} />}
                   <span>{copiedUpi ? 'Copied' : 'Copy'}</span>
                 </button>
@@ -305,7 +305,7 @@ export default function CheckoutModal({
                   <div style={{ fontSize: '0.725rem', color: 'var(--text-muted)', fontWeight: 600 }}>GPay Phone Number</div>
                   <div style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--text-dark)' }}>+91 {upiPhone}</div>
                 </div>
-                <button onClick={() => handleCopy(upiPhone, 'phone')} className="btn-secondary" style={{ padding: '0.4rem 0.65rem', fontSize: '0.75rem' }}>
+                <button onClick={() => handleCopy(upiPhone, 'phone')} className="btn-secondary btn-3d" style={{ padding: '0.4rem 0.65rem', fontSize: '0.75rem' }}>
                   {copiedPhone ? <Check size={14} color="#2D6A4F" /> : <Copy size={14} />}
                   <span>{copiedPhone ? 'Copied' : 'Copy'}</span>
                 </button>
@@ -313,13 +313,13 @@ export default function CheckoutModal({
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '0.75rem', marginTop: '0.5rem' }}>
-              <button onClick={() => setStep(1)} className="btn-secondary">
+              <button onClick={() => setStep(1)} className="btn-secondary btn-3d">
                 <ArrowLeft size={16} />
                 <span>Back</span>
               </button>
 
-              <button onClick={() => setStep(3)} className="btn-primary">
-                <span>Upload Screenshot</span>
+              <button onClick={() => setStep(3)} className="btn-primary btn-3d">
+                <span>Upload Screenshot 📸</span>
                 <ArrowRight size={16} />
               </button>
             </div>
@@ -368,7 +368,7 @@ export default function CheckoutModal({
               <button 
                 type="button"
                 onClick={() => setStep(2)} 
-                className="btn-secondary"
+                className="btn-secondary btn-3d"
                 disabled={isSubmitting}
               >
                 <ArrowLeft size={16} />
@@ -378,7 +378,7 @@ export default function CheckoutModal({
               <button 
                 type="button"
                 onClick={handleSubmitPaymentProof} 
-                className="btn-primary"
+                className="btn-primary btn-3d"
                 disabled={isSubmitting || !paymentScreenshot}
                 style={{ padding: '0.85rem', fontSize: '0.95rem', background: isSubmitting ? 'var(--text-muted)' : 'var(--primary-wine)' }}
               >
@@ -389,7 +389,7 @@ export default function CheckoutModal({
                   </>
                 ) : (
                   <>
-                    <span>Submit Proof</span>
+                    <span>Submit Proof 📦</span>
                     <CheckCircle2 size={16} />
                   </>
                 )}
@@ -400,7 +400,7 @@ export default function CheckoutModal({
               <button 
                 type="button" 
                 onClick={handleSubmitPaymentProof}
-                className="btn-secondary"
+                className="btn-secondary btn-3d"
                 style={{ marginTop: '0.5rem', width: '100%', borderColor: 'var(--primary-wine)', color: 'var(--primary-wine)', fontWeight: 700 }}
               >
                 <RefreshCw size={16} />
@@ -413,30 +413,31 @@ export default function CheckoutModal({
 
         {/* STEP 4: ORDER PLACED SUCCESS PAGE */}
         {step === 4 && createdOrder && (
-          <div style={{ textAlign: 'center', padding: '0.5rem 0' }}>
+          <div style={{ textAlign: 'center', padding: '0.5rem 0' }} className="celebrate-pop">
             <div style={{
-              width: '60px',
-              height: '60px',
+              width: '68px',
+              height: '68px',
               borderRadius: '50%',
               background: '#E8F5E9',
               color: '#2D6A4F',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              margin: '0 auto 1rem auto'
+              margin: '0 auto 1rem auto',
+              boxShadow: '0 8px 24px rgba(45, 106, 79, 0.2)'
             }}>
-              <CheckCircle2 size={32} />
+              <CheckCircle2 size={38} />
             </div>
 
-            <h3 style={{ fontSize: '1.4rem', color: 'var(--primary-wine)', fontWeight: 800, marginBottom: '0.3rem' }}>
-              Order Placed Successfully 🎉
+            <h3 style={{ fontSize: '1.5rem', color: 'var(--primary-wine)', fontWeight: 800, marginBottom: '0.3rem' }}>
+              🎉 SALE COMPLETED!
             </h3>
             
-            <div style={{ background: '#FFF3E0', color: '#E65100', display: 'inline-block', padding: '0.25rem 0.85rem', borderRadius: 'var(--radius-full)', fontWeight: 800, fontSize: '0.775rem', marginBottom: '1rem' }}>
-              Payment Verification Pending
+            <div style={{ background: '#FFF3E0', color: '#E65100', display: 'inline-block', padding: '0.3rem 0.95rem', borderRadius: 'var(--radius-full)', fontWeight: 800, fontSize: '0.8rem', marginBottom: '1.25rem' }}>
+              ✨ Payment Verification Pending
             </div>
 
-            <div className="glass-card" style={{ background: 'var(--bg-cream)', padding: '1rem', borderRadius: 'var(--radius-md)', textAlign: 'left', marginBottom: '1.25rem' }}>
+            <div className="glass-card" style={{ background: 'var(--bg-cream)', padding: '1.1rem', borderRadius: 'var(--radius-md)', textAlign: 'left', marginBottom: '1.25rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '0.5rem', marginBottom: '0.5rem' }}>
                 <div>
                   <div style={{ fontSize: '0.725rem', color: 'var(--text-muted)' }}>Order ID</div>
@@ -448,26 +449,26 @@ export default function CheckoutModal({
                 </div>
               </div>
 
-              <p style={{ color: 'var(--text-dark)', fontSize: '0.8rem', lineHeight: 1.4, margin: 0 }}>
-                Your payment screenshot has been submitted successfully. Our team will verify your payment before dispatch.
+              <p style={{ color: 'var(--text-dark)', fontSize: '0.85rem', lineHeight: 1.5, margin: 0 }}>
+                Thank you for shopping with <strong>SS Trendy Mart</strong>! Your payment proof has been submitted successfully and stock has been allocated. Our team will process your order soon! 🎁
               </p>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
               <button 
                 onClick={onClose}
-                className="btn-secondary"
+                className="btn-secondary btn-3d"
                 style={{ padding: '0.75rem' }}
               >
-                <span>Continue Shopping</span>
+                <span>Continue Shopping 🛍️</span>
               </button>
 
               <button 
                 onClick={onClose}
-                className="btn-primary"
+                className="btn-primary btn-3d"
                 style={{ padding: '0.75rem' }}
               >
-                <span>View Order</span>
+                <span>View Order 📦</span>
               </button>
             </div>
           </div>

@@ -79,7 +79,7 @@ export default function AdminLoginModal({
     <div style={{
       position: 'fixed',
       inset: 0,
-      background: 'linear-gradient(135deg, var(--primary-wine) 0%, #3B0E19 100%)',
+      background: 'linear-gradient(135deg, #1E1F2B 0%, #2B2D42 100%)',
       zIndex: 999,
       display: 'flex',
       alignItems: 'center',
@@ -95,7 +95,7 @@ export default function AdminLoginModal({
         borderRadius: 'var(--radius-lg)',
         position: 'relative',
         padding: '2.75rem 2.25rem',
-        boxShadow: '0 20px 50px rgba(0,0,0,0.3)'
+        boxShadow: '0 20px 50px rgba(0,0,0,0.4)'
       }}>
         
         <button onClick={onClose} style={{ position: 'absolute', top: '1.25rem', right: '1.25rem', color: 'var(--text-muted)' }}>
@@ -107,11 +107,11 @@ export default function AdminLoginModal({
           <div style={{ fontSize: '3.2rem', lineHeight: 1, marginBottom: '0.4rem' }}>
             👑
           </div>
-          <h2 style={{ fontSize: '1.85rem', color: 'var(--primary-wine)', fontWeight: 800, marginBottom: '0.2rem' }}>
-            Admin Panel
+          <h2 style={{ fontSize: '1.85rem', color: 'var(--primary-orange)', fontWeight: 800, marginBottom: '0.2rem' }}>
+            Executive Admin
           </h2>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-            Welcome back, Admin
+            SS Trendy Mart Portal
           </p>
         </div>
 
@@ -146,7 +146,7 @@ export default function AdminLoginModal({
               <input 
                 type="tel"
                 required
-                placeholder="Enter Admin Phone Number"
+                placeholder="Enter Admin Phone Number (9342044060)"
                 value={phone}
                 onChange={(e) => { setPhone(e.target.value); setErrorMsg(''); }}
                 style={{
@@ -200,9 +200,9 @@ export default function AdminLoginModal({
           {/* Submit Button */}
           <button 
             type="submit" 
-            className="btn-primary" 
+            className="btn-primary btn-3d" 
             disabled={loading}
-            style={{ width: '100%', padding: '0.9rem', fontSize: '1.05rem', marginTop: '0.5rem', background: loading ? 'var(--text-muted)' : 'var(--primary-wine)' }}
+            style={{ width: '100%', padding: '0.9rem', fontSize: '1.05rem', marginTop: '0.5rem', background: loading ? 'var(--text-muted)' : 'linear-gradient(135deg, var(--primary-orange) 0%, var(--primary-orange-dark) 100%)' }}
           >
             {loading ? (
               <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
